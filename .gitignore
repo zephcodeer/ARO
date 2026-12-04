@@ -25,4 +25,4 @@ dist-ssr
 
 # Local browser captures and preview exports
 .playwright-mcp/
-aro-home-html-export.png
+/aro-home-html-export.png
