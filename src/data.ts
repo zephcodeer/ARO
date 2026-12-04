@@ -1,3 +1,8 @@
+import baburParkArt from './assets/images/namangan_babur_park_art_1796405060935.jpg';
+import heritageBrickArt from './assets/images/namangan_heritage_brick_art_1796405060329.jpg';
+import chustCraftArt from './assets/images/chust_craft_atelier_art_1796405061543.jpg';
+import chodakVillageArt from './assets/images/chodak_mountain_village_art_1796405062578.jpg';
+
 export type Place = {
   id: string;
   name: string;
@@ -9,6 +14,7 @@ export type Place = {
   sourceUrl: string;
   image?: string;
   imageKind?: 'photograph' | 'illustration';
+  imagePosition?: string;
 };
 
 // Local guide notes are intentionally narrow. Hours, admission, reviews and
@@ -25,6 +31,8 @@ export const places: Place[] = [
     sourceLabel: "Uzbekistan Travel · 12 reasons to visit Uzbekistan",
     sourceUrl:
       "https://uzbekistan.travel/storage/app/media/Otabek/Jurnallar/12%20sabab/12_%D1%81%D0%B0%D0%B1%D0%B0%D0%B1.pdf",
+    image: baburParkArt,
+    imageKind: 'illustration',
   },
   {
     id: "namangani-mausoleum",
@@ -37,6 +45,8 @@ export const places: Place[] = [
     sourceLabel: "Uzbekistan Travel · 12 reasons to visit Uzbekistan",
     sourceUrl:
       "https://uzbekistan.travel/storage/app/media/Otabek/Jurnallar/12%20sabab/12_%D1%81%D0%B0%D0%B1%D0%B0%D0%B1.pdf",
+    image: heritageBrickArt,
+    imageKind: 'illustration',
   },
   {
     id: "local-lore-museum",
@@ -49,6 +59,7 @@ export const places: Place[] = [
     sourceLabel: "Uzbekistan Travel · 12 reasons to visit Uzbekistan",
     sourceUrl:
       "https://uzbekistan.travel/storage/app/media/Otabek/Jurnallar/12%20sabab/12_%D1%81%D0%B0%D0%B1%D0%B0%D0%B1.pdf",
+    imagePosition: "20% 45%",
   },
   {
     id: "axsikent",
@@ -62,6 +73,7 @@ export const places: Place[] = [
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Ahsikent.jpg",
     image: "/assets/photography/axsikent-landscape.jpg",
     imageKind: 'photograph',
+    imagePosition: "center 10%",
   },
   {
     id: "ibrat-memorial",
@@ -74,6 +86,7 @@ export const places: Place[] = [
     sourceLabel: "Uzbekistan Travel · museum guide",
     sourceUrl:
       "https://uzbekistan.travel/storage/app/media/Otabek/Xotira%20muzeyi%20flayer%20broshura/Flayer/Flayer-Hotira%20Maydoni%20UZB.pdf",
+    imagePosition: "82% 48%",
   },
   {
     id: "mulla-qirgiz-madrasah",
@@ -113,6 +126,9 @@ export const places: Place[] = [
     coordinates: [41.00470655, 71.67837984],
     sourceLabel: "Uzbekistan Travel · Khoja Amin Mausoleum",
     sourceUrl: "https://uzbekistan.travel/en/o/mausoleum-of-khoja-amin/",
+    image: heritageBrickArt,
+    imageKind: 'illustration',
+    imagePosition: "center 22%",
   },
   {
     id: "mavlon-buva-mausoleum",
@@ -124,6 +140,7 @@ export const places: Place[] = [
     coordinates: null,
     sourceLabel: "Uzbekistan Travel · Mavlon-Buva mausoleum",
     sourceUrl: "https://uzbekistan.travel/en/o/mavlon-buva-mausoleum/",
+    imagePosition: "50% 62%",
   },
   {
     id: "chust-craft-quarter",
@@ -135,6 +152,8 @@ export const places: Place[] = [
     coordinates: null,
     sourceLabel: "Uzbekistan Travel · Chust handicrafts",
     sourceUrl: "https://app.uzbekistan.travel/en/o/the-city-of-chust-a-center-of-handicrafts/",
+    image: chustCraftArt,
+    imageKind: 'illustration',
   },
   {
     id: "chodak-village",
@@ -146,6 +165,8 @@ export const places: Place[] = [
     coordinates: [40.93617, 70.77516],
     sourceLabel: "Uzbekistan Travel · Chodak tourist village",
     sourceUrl: "https://uzbekistan.travel/ru/o/derevne-chodak-prisvoen-status-turisticheskoj-derevni/",
+    image: chodakVillageArt,
+    imageKind: 'illustration',
   },
 ];
 
