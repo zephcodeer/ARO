@@ -1,0 +1,59 @@
+- generic [ref=f2e3]:
+  - main [ref=f2e32]:
+    - generic [ref=f2e33]:
+      - button "Qadam home" [ref=f2e34] [cursor=pointer]:
+        - generic "Qadam" [ref=f2e35]: qadam
+      - 'button "Current city: Namangan" [ref=f2e40] [cursor=pointer]': Namangan
+      - button "Notifications" [ref=f2e46] [cursor=pointer]
+    - generic [ref=f2e232]:
+      - generic [ref=f2e233]:
+        - generic [ref=f2e234]:
+          - generic [ref=f2e235]: NAMANGAN · OPEN MAP
+          - heading "Find your way." [level=1] [ref=f2e236]
+          - paragraph [ref=f2e237]: Explore the places in this local guide.
+        - button "Toggle map filters" [ref=f2e238] [cursor=pointer]
+      - group "Filter places on the map" [ref=f2e240]:
+        - button "All places" [ref=f2e241] [cursor=pointer]
+        - button "Park" [ref=f2e242] [cursor=pointer]
+        - button "Heritage" [ref=f2e243] [cursor=pointer]
+        - button "Museum" [ref=f2e244] [cursor=pointer]
+        - button "Archaeological site" [ref=f2e245] [cursor=pointer]
+        - button "Culture" [ref=f2e246] [cursor=pointer]
+      - generic [ref=f2e247]:
+        - generic [ref=f2e248]:
+          - generic:
+            - generic:
+              - button [ref=f2e249] [cursor=pointer]
+              - button [ref=f2e252] [cursor=pointer]
+              - button [ref=f2e255] [cursor=pointer]
+          - generic [ref=f2e258]:
+            - link "Leaflet" [ref=f2e259] [cursor=pointer]:
+              - /url: https://leafletjs.com
+            - text: "| ©"
+            - link "OpenStreetMap contributors" [ref=f2e264] [cursor=pointer]:
+              - /url: https://www.openstreetmap.org/copyright
+        - generic [ref=f2e265]:
+          - button "Use my location" [ref=f2e266] [cursor=pointer]
+          - button "Map layer information" [ref=f2e270] [cursor=pointer]
+        - generic [ref=f2e273]: 3 mapped places
+        - generic [ref=f2e275]:
+          - generic [ref=f2e277]:
+            - generic [ref=f2e278]:
+              - generic [ref=f2e279]: PARK · NAMANGAN
+              - heading "Babur Park" [level=2] [ref=f2e280]
+              - paragraph [ref=f2e281]: A leafy place to slow down in the city.
+              - generic [ref=f2e282]: Hours and access not verified
+            - generic [ref=f2e285]:
+              - button "Save selected place" [ref=f2e286] [cursor=pointer]
+              - button "Open details for Babur Park" [ref=f2e289] [cursor=pointer]
+          - generic [ref=f2e293]:
+            - button "Babur Park" [ref=f2e294] [cursor=pointer]
+            - button "Namangani Mausoleum" [ref=f2e295] [cursor=pointer]
+            - button "Axsikent" [ref=f2e296] [cursor=pointer]
+      - paragraph [ref=f2e297]: Map data © OpenStreetMap contributors. Routes and offline maps are not included.
+  - navigation "Primary navigation" [ref=f2e202]:
+    - button "Explore" [ref=f2e203] [cursor=pointer]
+    - button "Map" [active] [ref=f2e209] [cursor=pointer]
+    - button "Guide" [ref=f2e214] [cursor=pointer]
+    - button "Wallet" [ref=f2e220] [cursor=pointer]
+    - button "Profile" [ref=f2e226] [cursor=pointer]

@@ -1,0 +1,4 @@
+[    1080ms] [WARNING] [GSI_LOGGER]: Your client application uses one of the Google One Tap prompt UI status methods that may stop functioning when FedCM becomes mandatory. Refer to the migration guide to update your code accordingly and opt-in to FedCM to test your changes. Learn more: https://developers.google.com/identity/gsi/web/guides/fedcm-migration?s=dc#display_moment and https://developers.google.com/identity/gsi/web/guides/fedcm-migration?s=dc#skipped_moment @ https://accounts.google.com/gsi/client?hl=en:89
+[    1092ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://www.pinterest.com/secure/unauth_user_data/:1
+[    1397ms] [ERROR] Not signed in with the identity provider. @ https://www.pinterest.com/ideas/travel-destination-cards-ui/909095903546/:1
+[   15470ms] [ERROR] [GSI_LOGGER]: FedCM get() rejects with NetworkError: Error retrieving a token. @ https://accounts.google.com/gsi/client?hl=en:89

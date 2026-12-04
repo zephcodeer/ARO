@@ -1,0 +1,4 @@
+[     120ms] [ERROR] Failed to load resource: net::ERR_INVALID_URL @ data:image/png;base64,__FERGANA_BASE64__:1
+[     121ms] [ERROR] Failed to load resource: net::ERR_INVALID_URL @ data:image/jpeg;base64,__ARCHITECTURE_BASE64__:1
+[     121ms] [ERROR] Failed to load resource: net::ERR_INVALID_URL @ data:image/jpeg;base64,__FLOWERS_BASE64__:1
+[     315ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/favicon.ico:1

@@ -1,0 +1,67 @@
+- generic [ref=f5e3]:
+  - main [ref=f5e4]:
+    - generic [ref=f5e5]:
+      - button "Qadam home" [ref=f5e6] [cursor=pointer]:
+        - generic "Qadam" [ref=f5e7]: qadam
+      - 'button "Current city: Namangan" [ref=f5e12] [cursor=pointer]': Namangan
+      - button "Notifications" [ref=f5e18] [cursor=pointer]
+    - generic [ref=f5e290]:
+      - generic [ref=f5e291]:
+        - generic [ref=f5e292]: YOUR TRAVEL SPACE
+        - heading "A place for your own journey." [level=1] [ref=f5e293]: A place foryour own journey.
+      - generic [ref=f5e294]:
+        - generic [ref=f5e299]:
+          - strong [ref=f5e300]: Guest traveller
+          - generic [ref=f5e301]: Exploring Namangan
+        - generic [ref=f5e302]: GUEST
+      - generic [ref=f5e303]:
+        - generic [ref=f5e304]:
+          - strong [ref=f5e305]: "2"
+          - generic [ref=f5e306]: Saved places
+        - generic [ref=f5e307]:
+          - strong [ref=f5e308]: "1"
+          - generic [ref=f5e309]: Visited
+        - generic [ref=f5e310]:
+          - strong [ref=f5e311]: "1"
+          - generic [ref=f5e312]: Trip plans
+      - generic [ref=f5e313]:
+        - generic [ref=f5e314]:
+          - generic [ref=f5e315]: LOCAL PREVIEW · SAMPLE DATA
+          - heading "Namangan demo trip" [level=2] [ref=f5e316]
+          - paragraph [ref=f5e317]: Load example saved places, one visited stop, a city itinerary, guide conversation, and an editable 1,200,000 UZS planning estimate. This replaces the current local demo selections.
+        - button "Load demo data" [ref=f5e318] [cursor=pointer]
+      - generic [ref=f5e319]:
+        - generic [ref=f5e321]:
+          - generic [ref=f5e322]: YOUR TRAVEL SPACE
+          - heading "Pick up where you left off" [level=2] [ref=f5e323]
+        - generic [ref=f5e324]:
+          - button "My trip Namangan day outline" [ref=f5e325] [cursor=pointer]:
+            - generic [ref=f5e329]:
+              - generic [ref=f5e330]: My trip
+              - generic [ref=f5e331]: Namangan day outline
+          - button "Tickets & bookings No bookings in this preview" [ref=f5e334] [cursor=pointer]:
+            - generic [ref=f5e338]:
+              - generic [ref=f5e339]: Tickets & bookings
+              - generic [ref=f5e340]: No bookings in this preview
+          - button "Travel passport 1 places marked visited" [ref=f5e343] [cursor=pointer]:
+            - generic [ref=f5e348]:
+              - generic [ref=f5e349]: Travel passport
+              - generic [ref=f5e350]: 1 places marked visited
+      - generic [ref=f5e353]:
+        - generic [ref=f5e355]:
+          - generic [ref=f5e356]: SAVED PLACES
+          - heading "Keep exploring" [level=2] [ref=f5e357]
+        - generic [ref=f5e358]:
+          - button "Namangani Mausoleum" [ref=f5e359] [cursor=pointer]
+          - button "Axsikent" [ref=f5e366] [cursor=pointer]
+      - region "Account settings" [ref=f5e373]:
+        - button "Notifications" [ref=f5e374] [cursor=pointer]
+        - button "Preferences & privacy" [ref=f5e380] [cursor=pointer]
+        - button "Help and about" [ref=f5e387] [cursor=pointer]
+      - paragraph [ref=f5e394]: Qadam preview · Saved places and preferences stay in this browser.
+  - navigation "Primary navigation" [ref=f5e127]:
+    - button "Explore" [ref=f5e128] [cursor=pointer]
+    - button "Map" [ref=f5e134] [cursor=pointer]
+    - button "Guide" [ref=f5e139] [cursor=pointer]
+    - button "Wallet" [ref=f5e145] [cursor=pointer]
+    - button "Profile" [active] [ref=f5e151] [cursor=pointer]

@@ -1,0 +1,200 @@
+- generic [active] [ref=f9e1]:
+  - link "Skip to content" [ref=f9e2] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=f9e3]:
+    - link "ARO home" [ref=f9e4] [cursor=pointer]:
+      - /url: "#top"
+      - generic [aria-hidden] [ref=f9e5]: A
+      - generic [ref=f9e6]: ARO
+    - navigation "Main navigation" [ref=f9e7]:
+      - link "Explore" [ref=f9e8] [cursor=pointer]:
+        - /url: "#top"
+      - link "Places" [ref=f9e9] [cursor=pointer]:
+        - /url: "#places"
+      - link "Guide" [ref=f9e10] [cursor=pointer]:
+        - /url: "#guide"
+      - link "Trip" [ref=f9e11] [cursor=pointer]:
+        - /url: "#plan"
+    - button "Search destinations" [ref=f9e13] [cursor=pointer]
+  - main [ref=f9e17]:
+    - generic [ref=f9e18]:
+      - region "Find your own pace in the valley." [ref=f9e19]:
+        - generic [ref=f9e20]:
+          - generic [ref=f9e21]: A LOCAL GUIDE TO NAMANGAN
+          - heading "Find your own pace in the valley." [level=1] [ref=f9e22]
+          - paragraph [ref=f9e23]: Start with a place, a story, or a slow afternoon.
+        - search [ref=f9e24]:
+          - searchbox "Search places on this page" [ref=f9e28]
+      - region "Featured Namangan story" [ref=f9e29]:
+        - img "Generated editorial landscape of spring orchards and mountains in the Fergana Valley" [ref=f9e30]
+        - generic [ref=f9e31]:
+          - generic [ref=f9e32]: A PLACE TO BEGIN
+          - button "Save featured place" [ref=f9e33] [cursor=pointer]: ☆
+        - generic [ref=f9e34]: FERGANA VALLEY · EDITORIAL LANDSCAPE
+        - generic [ref=f9e35]:
+          - generic [ref=f9e36]: ⌖ FERGANA VALLEY · NAMANGAN
+          - heading "Let the valley set the pace." [level=2] [ref=f9e37]: Let the valleyset the pace.
+          - link "Begin with the city" [ref=f9e38] [cursor=pointer]:
+            - /url: "#city-centre"
+            - text: Begin with the city
+            - generic [aria-hidden] [ref=f9e39]: ↗
+        - generic "Featured story controls" [ref=f9e40]:
+          - button "Previous featured story" [ref=f9e41] [cursor=pointer]
+          - group "Choose a featured story" [ref=f9e44]:
+            - button "Show story 1" [ref=f9e45] [cursor=pointer]
+            - button "Show story 2" [ref=f9e46] [cursor=pointer]
+            - button "Show story 3" [ref=f9e47] [cursor=pointer]
+          - generic [ref=f9e48]: 01 03
+          - button "Next featured story" [ref=f9e50] [cursor=pointer]
+      - region "Pick a direction. Find a story." [ref=f9e53]:
+        - generic [ref=f9e54]:
+          - generic [ref=f9e55]:
+            - generic [ref=f9e56]: A FEW STORIES FOR YOUR MAP
+            - heading "Pick a direction. Find a story." [level=2] [ref=f9e57]
+          - link "See the local guide" [ref=f9e58] [cursor=pointer]:
+            - /url: "#city-centre"
+            - text: See the local guide
+            - generic [aria-hidden] [ref=f9e59]: →
+        - generic [ref=f9e60]:
+          - article [ref=f9e61]:
+            - img "Illustrative Central Asian tilework artwork, not a photograph of Mulla Qirgiz Madrasah" [ref=f9e62]
+            - generic [ref=f9e63]:
+              - generic [ref=f9e64]: HERITAGE
+              - generic [ref=f9e65]: ILLUSTRATIVE ARTWORK
+            - button "Save Mulla Qirgiz Madrasah" [ref=f9e66] [cursor=pointer]: ☆
+            - generic [ref=f9e67]:
+              - heading "Mulla Qirgiz Madrasah" [level=3] [ref=f9e68]
+              - paragraph [ref=f9e69]: A historic madrasah listed among Namangan’s notable sights.
+              - link "Explore place" [ref=f9e70] [cursor=pointer]:
+                - /url: "#city-centre"
+          - article [ref=f9e73]:
+            - img "Illustrative flower park artwork, not a photograph of Afsonalar Vodiysi" [ref=f9e74]
+            - generic [ref=f9e75]:
+              - generic [ref=f9e76]: FAMILY ATTRACTION
+              - generic [ref=f9e77]: ILLUSTRATIVE ARTWORK
+            - button "Save Afsonalar Vodiysi" [ref=f9e78] [cursor=pointer]: ☆
+            - generic [ref=f9e79]:
+              - heading "Afsonalar Vodiysi" [level=3] [ref=f9e80]
+              - paragraph [ref=f9e81]: A themed park and recreation complex in Namangan.
+              - link "Explore place" [ref=f9e82] [cursor=pointer]:
+                - /url: "#festival"
+          - article [ref=f9e85]:
+            - img "Editorial Fergana Valley landscape, not a photograph of a Chust workshop" [ref=f9e86]
+            - generic [ref=f9e87]:
+              - generic [ref=f9e88]: CRAFTS
+              - generic [ref=f9e89]: VALLEY EDITORIAL
+            - button "Save Chust Craft Quarter" [ref=f9e90] [cursor=pointer]: ☆
+            - generic [ref=f9e91]:
+              - heading "Chust Craft Quarter" [level=3] [ref=f9e92]
+              - paragraph [ref=f9e93]: Explore the town known for hand-forged knives and embroidered doppi skullcaps.
+              - link "Explore place" [ref=f9e94] [cursor=pointer]:
+                - /url: "#city-centre"
+          - article [ref=f9e97]:
+            - img "Editorial Fergana Valley landscape, not a photograph of Chodak" [ref=f9e98]
+            - generic [ref=f9e99]:
+              - generic [ref=f9e100]: NATURE
+              - generic [ref=f9e101]: VALLEY EDITORIAL
+            - button "Save Chodak Tourist Village" [ref=f9e102] [cursor=pointer]: ☆
+            - generic [ref=f9e103]:
+              - heading "Chodak Tourist Village" [level=3] [ref=f9e104]
+              - paragraph [ref=f9e105]: A mountain village in Pop District recognized for tourism.
+              - link "Explore place" [ref=f9e106] [cursor=pointer]:
+                - /url: "#axsikent"
+      - generic [ref=f9e109]:
+        - generic [ref=f9e110]:
+          - region "Around the city centre" [ref=f9e111]:
+            - generic [ref=f9e112]:
+              - generic [ref=f9e113]:
+                - generic [ref=f9e114]: A LITTLE LOCAL CONTEXT
+                - heading "Around the city centre" [level=2] [ref=f9e115]
+              - link "Open map" [ref=f9e116] [cursor=pointer]:
+                - /url: "#city-centre"
+                - text: Open map
+                - generic [aria-hidden] [ref=f9e117]: →
+            - paragraph [ref=f9e118]: Three stops the national tourism guide groups around Babur Park. Check opening details locally before you set out.
+            - generic [ref=f9e119]:
+              - generic [ref=f9e120]:
+                - generic [ref=f9e121]:
+                  - generic [ref=f9e122]: "01"
+                  - generic [ref=f9e123]:
+                    - strong [ref=f9e124]: Babur Park
+                    - generic [ref=f9e125]: Park · Namangan
+                - generic [ref=f9e126]:
+                  - button "Open Babur Park details" [ref=f9e127] [cursor=pointer]: ↗
+                  - button "Save Babur Park" [ref=f9e128] [cursor=pointer]: ☆
+              - generic [ref=f9e129]:
+                - generic [ref=f9e130]:
+                  - generic [ref=f9e131]: "02"
+                  - generic [ref=f9e132]:
+                    - strong [ref=f9e133]: Namangani Mausoleum
+                    - generic [ref=f9e134]: Heritage · Namangan
+                - generic [ref=f9e135]:
+                  - button "Open Namangani Mausoleum details" [ref=f9e136] [cursor=pointer]: ↗
+                  - button "Save Namangani Mausoleum" [ref=f9e137] [cursor=pointer]: ☆
+              - generic [ref=f9e138]:
+                - generic [ref=f9e139]:
+                  - generic [ref=f9e140]: "03"
+                  - generic [ref=f9e141]:
+                    - strong [ref=f9e142]: Museum of Local Lore
+                    - generic [ref=f9e143]: Museum · Namangan
+                - generic [ref=f9e144]:
+                  - button "Open Museum of Local Lore details" [ref=f9e145] [cursor=pointer]: ↗
+                  - button "Save Museum of Local Lore" [ref=f9e146] [cursor=pointer]: ☆
+          - button "Explore Axsikent in the local guide" [ref=f9e147] [cursor=pointer]:
+            - img "Generated editorial landscape of the Fergana Valley, not a documentary photo of Axsikent" [ref=f9e148]
+            - generic [ref=f9e150]: VALLEY LANDSCAPE · EDITORIAL
+            - generic [ref=f9e151]: BEYOND THE CITY
+            - strong [ref=f9e152]: Axsikent
+            - generic [ref=f9e153]:
+              - text: A day trip to look into
+              - generic [aria-hidden] [ref=f9e154]: ↗
+        - complementary [ref=f9e155]:
+          - generic [ref=f9e156]:
+            - generic [ref=f9e161]: YOUR LOCAL GUIDE
+            - heading "Curious about something nearby?" [level=3] [ref=f9e162]
+            - paragraph [ref=f9e163]: Ask a question and get an answer from the places in this guide.
+            - link "Browse the local guide" [ref=f9e164] [cursor=pointer]:
+              - /url: "#city-centre"
+              - text: Browse the local guide
+              - generic [aria-hidden] [ref=f9e165]: →
+            - generic [ref=f9e166]: Preview · curated notes, no live AI connection
+          - generic [ref=f9e167]:
+            - generic [ref=f9e168]:
+              - generic [ref=f9e169]: A DAY, AT YOUR PACE
+              - generic [aria-hidden] [ref=f9e170]: ▦
+            - heading "A gentle city day" [level=3] [ref=f9e171]
+            - paragraph [ref=f9e172]: Babur Park and nearby cultural stops, with time left to wander.
+            - generic [ref=f9e173]: 3 nearby places
+            - link "Open your saved day" [ref=f9e178] [cursor=pointer]:
+              - /url: "#city-centre"
+              - text: Open your saved day
+              - generic [aria-hidden] [ref=f9e179]: →
+      - region "Namangan International Flower Festival" [ref=f9e180]:
+        - generic [ref=f9e181]:
+          - img "Illustrative artwork of a flower park; not a documentary photo of the annual festival" [ref=f9e182]
+          - generic [ref=f9e183]: Illustrative artwork
+        - generic [ref=f9e184]:
+          - generic [ref=f9e185]: ANNUAL SPRING EVENT
+          - heading "Namangan International Flower Festival" [level=2] [ref=f9e186]
+          - paragraph [ref=f9e187]: Namangan’s annual flower festival pairs floral displays with cultural events. Dates and programmes vary by edition.
+          - generic [ref=f9e188]: "Next edition dates: check the official calendar"
+          - generic [ref=f9e189]:
+            - link "Explore the guide" [ref=f9e190] [cursor=pointer]:
+              - /url: https://namangan-tourism.uz/uz/festivals
+              - text: Explore the guide
+              - generic [aria-hidden] [ref=f9e191]: →
+            - link "Official calendar" [ref=f9e192] [cursor=pointer]:
+              - /url: https://namangan-tourism.uz/uz/festivals
+              - text: Official calendar
+              - generic [aria-hidden] [ref=f9e193]: ↗
+      - paragraph [ref=f9e194]: Local details are sourced; live availability, access, hours and prices are not connected.
+  - navigation "Mobile navigation" [ref=f9e198]:
+    - link "⌕Explore" [ref=f9e199] [cursor=pointer]:
+      - /url: "#top"
+    - link "▤Places" [ref=f9e200] [cursor=pointer]:
+      - /url: "#places"
+    - link "✦Guide" [ref=f9e201] [cursor=pointer]:
+      - /url: "#guide"
+    - link "▦Trip" [ref=f9e202] [cursor=pointer]:
+      - /url: "#plan"
+  - status

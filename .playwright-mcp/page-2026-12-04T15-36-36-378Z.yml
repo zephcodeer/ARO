@@ -1,0 +1,68 @@
+- generic [ref=f8e3]:
+  - complementary [ref=f8e4]:
+    - generic "ARO" [ref=f8e6]: A
+    - navigation "Primary navigation" [ref=f8e10]:
+      - button "Explore" [ref=f8e11] [cursor=pointer]
+      - button "Map" [active] [ref=f8e16] [cursor=pointer]
+      - button "Guide" [ref=f8e20] [cursor=pointer]
+      - button "Wallet" [ref=f8e25] [cursor=pointer]
+      - button "Profile" [ref=f8e30] [cursor=pointer]
+  - main [ref=f8e35]:
+    - generic [ref=f8e37]:
+      - generic [ref=f8e38]:
+        - generic [ref=f8e39]:
+          - generic [ref=f8e40]: ARO · NAMANGAN MAP
+          - heading "Find your way." [level=1] [ref=f8e41]
+          - paragraph [ref=f8e42]: Explore the places in this local guide.
+        - button "Toggle map filters" [ref=f8e43] [cursor=pointer]
+      - group "Filter places on the map" [ref=f8e45]:
+        - button "All places" [ref=f8e46] [cursor=pointer]
+        - button "Park" [ref=f8e47] [cursor=pointer]
+        - button "Heritage" [ref=f8e48] [cursor=pointer]
+        - button "Museum" [ref=f8e49] [cursor=pointer]
+        - button "Archaeological site" [ref=f8e50] [cursor=pointer]
+        - button "Nature" [ref=f8e51] [cursor=pointer]
+        - button "Culture" [ref=f8e52] [cursor=pointer]
+        - button "Crafts" [ref=f8e53] [cursor=pointer]
+        - button "Family" [ref=f8e54] [cursor=pointer]
+      - generic [ref=f8e55]:
+        - generic [ref=f8e56]:
+          - generic:
+            - generic:
+              - button [ref=f8e57] [cursor=pointer]
+              - button [ref=f8e60] [cursor=pointer]
+              - button [ref=f8e63] [cursor=pointer]
+              - button [ref=f8e66] [cursor=pointer]
+              - button [ref=f8e69] [cursor=pointer]
+              - button [ref=f8e72] [cursor=pointer]
+          - generic [ref=f8e75]:
+            - link "Leaflet" [ref=f8e76] [cursor=pointer]:
+              - /url: https://leafletjs.com
+            - text: "| ©"
+            - link "OpenStreetMap contributors" [ref=f8e81] [cursor=pointer]:
+              - /url: https://www.openstreetmap.org/copyright
+        - generic [ref=f8e82]:
+          - button "Use my location" [ref=f8e83] [cursor=pointer]
+          - button "Map layer information" [ref=f8e87] [cursor=pointer]
+        - generic [ref=f8e90]: 6 mapped places
+        - generic [ref=f8e92]:
+          - generic [ref=f8e94]:
+            - generic [ref=f8e95]:
+              - generic [ref=f8e96]: PARK · NAMANGAN
+              - heading "Babur Park" [level=2] [ref=f8e97]
+              - paragraph [ref=f8e98]: A leafy place to slow down in the city.
+              - generic [ref=f8e99]: Hours and access not verified
+            - generic [ref=f8e102]:
+              - button "Save selected place" [ref=f8e103] [cursor=pointer]
+              - button "Open details for Babur Park" [ref=f8e106] [cursor=pointer]
+          - generic [ref=f8e110]:
+            - button "Babur Park" [ref=f8e111] [cursor=pointer]
+            - button "Namangani Mausoleum" [ref=f8e112] [cursor=pointer]
+            - button "Axsikent" [ref=f8e113] [cursor=pointer]
+            - button "Mulla Qirgiz Madrasah" [ref=f8e114] [cursor=pointer]
+            - button "Khoja Amin Mausoleum" [ref=f8e115] [cursor=pointer]
+            - button "Chodak Tourist Village" [ref=f8e116] [cursor=pointer]
+      - paragraph [ref=f8e117]: Map data © OpenStreetMap contributors. Routes and offline maps are not included.
+  - generic [ref=f8e120]:
+    - button "Search" [ref=f8e121] [cursor=pointer]
+    - button "Settings" [ref=f8e125] [cursor=pointer]

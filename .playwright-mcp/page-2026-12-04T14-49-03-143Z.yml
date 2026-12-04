@@ -1,0 +1,124 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic "Qadam" [ref=e6]: qadam
+    - navigation "Primary navigation" [ref=e11]:
+      - button "Explore" [ref=e12] [cursor=pointer]
+      - button "Map" [ref=e17] [cursor=pointer]
+      - button "Guide" [ref=e21] [cursor=pointer]
+      - button "Wallet" [ref=e26] [cursor=pointer]
+      - button "Profile" [ref=e31] [cursor=pointer]
+    - generic [ref=e36]:
+      - button "Settings" [ref=e37] [cursor=pointer]
+      - generic [ref=e42]: Namangan, Uzbekistan
+      - generic [ref=e44]: A local guide preview
+  - main [ref=e45]:
+    - generic [ref=e811]:
+      - button "Back" [ref=e812] [cursor=pointer]
+      - generic [ref=e815]:
+        - generic [ref=e816]: A POCKET PHRASEBOOK
+        - heading "A few helpful words." [level=1] [ref=e817]: A few helpfulwords.
+        - paragraph [ref=e818]: Simple Uzbek phrases with English and Russian translations. Tap the copy button to use one.
+      - group "Filter phrases" [ref=e819]:
+        - button "All phrases" [ref=e820] [cursor=pointer]
+        - button "Greetings" [ref=e821] [cursor=pointer]
+        - button "Dining" [ref=e822] [cursor=pointer]
+        - button "Directions" [ref=e823] [cursor=pointer]
+        - button "Shopping" [ref=e824] [cursor=pointer]
+        - button "Help" [ref=e825] [cursor=pointer]
+      - generic [ref=e826]:
+        - article [ref=e827]:
+          - generic [ref=e828]:
+            - generic [ref=e829]: Greetings
+            - 'button "Copy Uzbek phrase: Assalomu alaykum" [active] [ref=e830] [cursor=pointer]'
+          - generic [ref=e834]:
+            - generic [ref=e835]: ENGLISH
+            - strong [ref=e836]: Hello / Peace be upon you
+          - generic [ref=e837]:
+            - generic [ref=e838]: O‘ZBEKCHA
+            - strong [ref=e839]: Assalomu alaykum
+          - generic [ref=e840]:
+            - generic [ref=e841]: РУССКИЙ
+            - strong [ref=e842]: Здравствуйте
+        - article [ref=e843]:
+          - generic [ref=e844]:
+            - generic [ref=e845]: Greetings
+            - 'button "Copy Uzbek phrase: Katta rahmat" [ref=e846] [cursor=pointer]'
+          - generic [ref=e850]:
+            - generic [ref=e851]: ENGLISH
+            - strong [ref=e852]: Thank you very much
+          - generic [ref=e853]:
+            - generic [ref=e854]: O‘ZBEKCHA
+            - strong [ref=e855]: Katta rahmat
+          - generic [ref=e856]:
+            - generic [ref=e857]: РУССКИЙ
+            - strong [ref=e858]: Большое спасибо
+        - article [ref=e859]:
+          - generic [ref=e860]:
+            - generic [ref=e861]: Dining
+            - 'button "Copy Uzbek phrase: Juda mazali!" [ref=e862] [cursor=pointer]'
+          - generic [ref=e866]:
+            - generic [ref=e867]: ENGLISH
+            - strong [ref=e868]: Very delicious!
+          - generic [ref=e869]:
+            - generic [ref=e870]: O‘ZBEKCHA
+            - strong [ref=e871]: Juda mazali!
+          - generic [ref=e872]:
+            - generic [ref=e873]: РУССКИЙ
+            - strong [ref=e874]: Очень вкусно!
+        - article [ref=e875]:
+          - generic [ref=e876]:
+            - generic [ref=e877]: Dining
+            - 'button "Copy Uzbek phrase: Ko‘k choy bering, iltimos" [ref=e878] [cursor=pointer]'
+          - generic [ref=e882]:
+            - generic [ref=e883]: ENGLISH
+            - strong [ref=e884]: Green tea, please
+          - generic [ref=e885]:
+            - generic [ref=e886]: O‘ZBEKCHA
+            - strong [ref=e887]: Ko‘k choy bering, iltimos
+          - generic [ref=e888]:
+            - generic [ref=e889]: РУССКИЙ
+            - strong [ref=e890]: Зелёный чай, пожалуйста
+        - article [ref=e891]:
+          - generic [ref=e892]:
+            - generic [ref=e893]: Directions
+            - 'button "Copy Uzbek phrase: Eng yaqin bekat qayerda?" [ref=e894] [cursor=pointer]'
+          - generic [ref=e898]:
+            - generic [ref=e899]: ENGLISH
+            - strong [ref=e900]: Where is the nearest station?
+          - generic [ref=e901]:
+            - generic [ref=e902]: O‘ZBEKCHA
+            - strong [ref=e903]: Eng yaqin bekat qayerda?
+          - generic [ref=e904]:
+            - generic [ref=e905]: РУССКИЙ
+            - strong [ref=e906]: Где ближайшая станция?
+        - article [ref=e907]:
+          - generic [ref=e908]:
+            - generic [ref=e909]: Shopping
+            - 'button "Copy Uzbek phrase: Bu qancha turadi?" [ref=e910] [cursor=pointer]'
+          - generic [ref=e914]:
+            - generic [ref=e915]: ENGLISH
+            - strong [ref=e916]: How much does this cost?
+          - generic [ref=e917]:
+            - generic [ref=e918]: O‘ZBEKCHA
+            - strong [ref=e919]: Bu qancha turadi?
+          - generic [ref=e920]:
+            - generic [ref=e921]: РУССКИЙ
+            - strong [ref=e922]: Сколько это стоит?
+        - article [ref=e923]:
+          - generic [ref=e924]:
+            - generic [ref=e925]: Help
+            - 'button "Copy Uzbek phrase: Menga yordam kerak, iltimos" [ref=e926] [cursor=pointer]'
+          - generic [ref=e930]:
+            - generic [ref=e931]: ENGLISH
+            - strong [ref=e932]: I need help, please
+          - generic [ref=e933]:
+            - generic [ref=e934]: O‘ZBEKCHA
+            - strong [ref=e935]: Menga yordam kerak, iltimos
+          - generic [ref=e936]:
+            - generic [ref=e937]: РУССКИЙ
+            - strong [ref=e938]: Мне нужна помощь, пожалуйста
+      - paragraph [ref=e939]: A small static phrasebook adapted from the supplied app. It does not translate free-form text.
+  - generic [ref=e199]:
+    - button "Search" [ref=e200] [cursor=pointer]
+    - button "Settings" [ref=e204] [cursor=pointer]
+  - status [ref=e942]: Uzbek phrase copied

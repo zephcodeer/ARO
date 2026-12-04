@@ -1,0 +1,171 @@
+- generic [ref=f6e3]:
+  - main [ref=f6e4]:
+    - generic [ref=f6e5]:
+      - button "ARO home" [ref=f6e6] [cursor=pointer]:
+        - generic "ARO" [ref=f6e7]: A
+      - 'button "Current city: Namangan" [ref=f6e11] [cursor=pointer]': Namangan
+      - generic [ref=f6e17]:
+        - button "Search" [ref=f6e18] [cursor=pointer]
+        - button "Settings" [ref=f6e22] [cursor=pointer]
+    - generic [ref=f6e27]:
+      - generic [ref=f6e28]:
+        - generic [ref=f6e29]:
+          - generic [ref=f6e30]: A LOCAL GUIDE TO NAMANGAN
+          - heading "Find your own pace in the valley." [level=1] [ref=f6e31]
+          - paragraph [ref=f6e32]: Start with a place, a story, or a slow afternoon.
+        - button "Search destinations and local guide" [ref=f6e33] [cursor=pointer]:
+          - generic [ref=f6e37]: Where would you like to go?
+      - region "Featured Namangan stories" [ref=f6e38]:
+        - img "Illustrative architectural artwork inspired by Central Asian tilework" [ref=f6e329]
+        - generic [ref=f6e41]:
+          - generic [ref=f6e42]: HISTORY IN EVERY TILE
+          - button "Save Mulla Qirgiz Madrasah" [ref=f6e330] [cursor=pointer]
+        - generic [ref=f6e46]: ILLUSTRATIVE ARTWORK · NOT A SITE PHOTOGRAPH
+        - generic [ref=f6e331]:
+          - generic [ref=f6e332]: NAMANGAN · OLD CITY
+          - heading "A story written in blue." [level=2] [ref=f6e336]
+          - button "Explore the madrasah" [ref=f6e337] [cursor=pointer]
+        - generic "Featured story controls" [ref=f6e57]:
+          - button "Previous featured story" [ref=f6e58] [cursor=pointer]
+          - group "Choose a featured story" [ref=f6e61]:
+            - 'button "Show featured story 1: A PLACE TO BEGIN" [ref=f6e62] [cursor=pointer]'
+            - 'button "Show featured story 2: HISTORY IN EVERY TILE" [pressed] [ref=f6e64] [cursor=pointer]'
+            - 'button "Show featured story 3: A CITY THAT BLOOMS" [ref=f6e66] [cursor=pointer]'
+          - button "Next featured story" [active] [ref=f6e68] [cursor=pointer]
+      - generic [ref=f6e72]:
+        - generic [ref=f6e73]:
+          - generic [ref=f6e74]:
+            - generic [ref=f6e75]: A FEW STORIES FOR YOUR MAP
+            - heading "Pick a direction. Find a story." [level=2] [ref=f6e76]
+          - button "All places" [ref=f6e77] [cursor=pointer]
+        - generic [ref=f6e80]:
+          - article [ref=f6e81]:
+            - button "Explore Mulla Qirgiz Madrasah" [ref=f6e82] [cursor=pointer]:
+              - generic [ref=f6e83]:
+                - generic [ref=f6e84]: Heritage
+                - generic [ref=f6e85]: ILLUSTRATIVE ARTWORK
+              - generic [ref=f6e86]:
+                - strong [ref=f6e87]: Mulla Qirgiz Madrasah
+                - generic [ref=f6e88]: A historic madrasah listed among Namangan’s notable sights.
+                - generic [ref=f6e89]: Explore story
+            - button "Save Mulla Qirgiz Madrasah" [ref=f6e93] [cursor=pointer]
+          - article [ref=f6e96]:
+            - button "Explore Afsonalar Vodiysi" [ref=f6e97] [cursor=pointer]:
+              - generic [ref=f6e98]:
+                - generic [ref=f6e99]: Family attraction
+                - generic [ref=f6e100]: ILLUSTRATIVE ARTWORK
+              - generic [ref=f6e101]:
+                - strong [ref=f6e102]: Afsonalar Vodiysi
+                - generic [ref=f6e103]: A themed park and recreation complex in Namangan.
+                - generic [ref=f6e104]: Explore story
+            - button "Save Afsonalar Vodiysi" [ref=f6e108] [cursor=pointer]
+          - article [ref=f6e111]:
+            - button "Explore Chust Craft Quarter" [ref=f6e112] [cursor=pointer]:
+              - generic [ref=f6e113]:
+                - generic [ref=f6e114]: Crafts
+                - generic [ref=f6e115]: VALLEY EDITORIAL
+              - generic [ref=f6e116]:
+                - strong [ref=f6e117]: Chust Craft Quarter
+                - generic [ref=f6e118]: Explore the town known for hand-forged knives and embroidered doppi skullcaps.
+                - generic [ref=f6e119]: Explore story
+            - button "Save Chust Craft Quarter" [ref=f6e123] [cursor=pointer]
+          - article [ref=f6e126]:
+            - button "Explore Chodak Tourist Village" [ref=f6e127] [cursor=pointer]:
+              - generic [ref=f6e128]:
+                - generic [ref=f6e129]: Nature
+                - generic [ref=f6e130]: VALLEY EDITORIAL
+              - generic [ref=f6e131]:
+                - strong [ref=f6e132]: Chodak Tourist Village
+                - generic [ref=f6e133]: A mountain village in Pop District recognized for tourism.
+                - generic [ref=f6e134]: Explore story
+            - button "Save Chodak Tourist Village" [ref=f6e138] [cursor=pointer]
+      - generic [ref=f6e142]:
+        - generic [ref=f6e143]:
+          - generic [ref=f6e144]:
+            - generic [ref=f6e145]:
+              - generic [ref=f6e146]:
+                - generic [ref=f6e147]: START WHERE YOU ARE
+                - heading "What sounds good today?" [level=2] [ref=f6e148]
+              - button "See the map" [ref=f6e149] [cursor=pointer]
+            - generic [ref=f6e152]:
+              - button "Explore places 11 local guide entries" [ref=f6e153] [cursor=pointer]:
+                - generic [ref=f6e157]:
+                  - generic [ref=f6e158]: Explore places
+                  - generic [ref=f6e159]: 11 local guide entries
+              - button "Ask a local Curated Namangan notes" [ref=f6e163] [cursor=pointer]:
+                - generic [ref=f6e168]:
+                  - generic [ref=f6e169]: Ask a local
+                  - generic [ref=f6e170]: Curated Namangan notes
+              - button "Go beyond Find a regional day trip" [ref=f6e174] [cursor=pointer]:
+                - generic [ref=f6e179]:
+                  - generic [ref=f6e180]: Go beyond
+                  - generic [ref=f6e181]: Find a regional day trip
+              - button "Plan a day Three nearby stops" [ref=f6e185] [cursor=pointer]:
+                - generic [ref=f6e189]:
+                  - generic [ref=f6e190]: Plan a day
+                  - generic [ref=f6e191]: Three nearby stops
+          - generic [ref=f6e195]:
+            - generic [ref=f6e196]:
+              - generic [ref=f6e197]:
+                - generic [ref=f6e198]: A LITTLE LOCAL CONTEXT
+                - heading "Around the city centre" [level=2] [ref=f6e199]
+              - button "Open map" [ref=f6e200] [cursor=pointer]
+            - paragraph [ref=f6e203]: Three stops the national tourism guide groups around Babur Park. Check opening details locally before you set out.
+            - generic [ref=f6e204]:
+              - article [ref=f6e205]:
+                - button "01 Babur Park Park · Namangan" [ref=f6e206] [cursor=pointer]:
+                  - generic [ref=f6e207]: "01"
+                  - generic [ref=f6e208]:
+                    - strong [ref=f6e209]: Babur Park
+                    - generic [ref=f6e210]: Park · Namangan
+                - button "Save Babur Park" [ref=f6e214] [cursor=pointer]
+              - article [ref=f6e217]:
+                - button "02 Namangani Mausoleum Heritage · Namangan" [ref=f6e218] [cursor=pointer]:
+                  - generic [ref=f6e219]: "02"
+                  - generic [ref=f6e220]:
+                    - strong [ref=f6e221]: Namangani Mausoleum
+                    - generic [ref=f6e222]: Heritage · Namangan
+                - button "Save Namangani Mausoleum" [ref=f6e226] [cursor=pointer]
+              - article [ref=f6e229]:
+                - button "03 Museum of Local Lore Museum · Namangan" [ref=f6e230] [cursor=pointer]:
+                  - generic [ref=f6e231]: "03"
+                  - generic [ref=f6e232]:
+                    - strong [ref=f6e233]: Museum of Local Lore
+                    - generic [ref=f6e234]: Museum · Namangan
+                - button "Save Museum of Local Lore" [ref=f6e238] [cursor=pointer]
+        - complementary [ref=f6e241]:
+          - generic [ref=f6e242]:
+            - generic [ref=f6e247]: YOUR LOCAL GUIDE
+            - heading "Curious about something nearby?" [level=3] [ref=f6e248]: Curious aboutsomething nearby?
+            - paragraph [ref=f6e249]: Ask a question and get an answer from the places in this guide.
+            - button "Ask the guide" [ref=f6e250] [cursor=pointer]
+            - generic [ref=f6e253]: Preview · curated notes, no live AI connection
+          - generic [ref=f6e254]:
+            - generic [ref=f6e255]: A DAY, AT YOUR PACE
+            - heading "A gentle city day" [level=3] [ref=f6e259]
+            - paragraph [ref=f6e260]: Babur Park and nearby cultural stops, with time left to wander.
+            - generic [ref=f6e261]: 3 nearby places
+            - button "Open your saved day" [ref=f6e266] [cursor=pointer]
+          - button "VALLEY LANDSCAPE · EDITORIAL BEYOND THE CITY Axsikent A day trip to look into" [ref=f6e269] [cursor=pointer]:
+            - generic [ref=f6e271]: VALLEY LANDSCAPE · EDITORIAL
+            - generic [ref=f6e272]: BEYOND THE CITY
+            - strong [ref=f6e273]: Axsikent
+            - generic [ref=f6e274]: A day trip to look into
+      - generic [ref=f6e279]:
+        - generic [ref=f6e280]: Illustrative artwork
+        - generic [ref=f6e282]:
+          - generic [ref=f6e283]: ANNUAL SPRING EVENT
+          - heading "Namangan International Flower Festival" [level=2] [ref=f6e284]
+          - paragraph [ref=f6e285]: Namangan’s annual flower festival pairs floral displays with cultural events. Dates and programmes vary by edition.
+          - generic [ref=f6e286]: "Next edition dates: check the official calendar"
+          - generic [ref=f6e287]:
+            - button "Explore the guide" [ref=f6e288] [cursor=pointer]
+            - link "Official calendar" [ref=f6e291] [cursor=pointer]:
+              - /url: https://namangan-tourism.uz/uz/festivals
+      - paragraph [ref=f6e296]: Local details are sourced; live availability, access, hours and prices are not connected.
+  - navigation "Primary navigation" [ref=f6e299]:
+    - button "Explore" [ref=f6e300] [cursor=pointer]
+    - button "Map" [ref=f6e306] [cursor=pointer]
+    - button "Guide" [ref=f6e311] [cursor=pointer]
+    - button "Wallet" [ref=f6e317] [cursor=pointer]
+    - button "Profile" [ref=f6e323] [cursor=pointer]

@@ -1,0 +1,73 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic "Qadam" [ref=e6]: qadam
+    - navigation "Primary navigation" [ref=e11]:
+      - button "Explore" [ref=e12] [cursor=pointer]
+      - button "Map" [ref=e17] [cursor=pointer]
+      - button "Guide" [ref=e21] [cursor=pointer]
+      - button "Wallet" [ref=e26] [cursor=pointer]
+      - button "Profile" [active] [ref=e31] [cursor=pointer]
+    - generic [ref=e36]:
+      - button "Settings" [ref=e37] [cursor=pointer]
+      - generic [ref=e42]: Namangan, Uzbekistan
+      - generic [ref=e44]: A local guide preview
+  - main [ref=e45]:
+    - generic [ref=e701]:
+      - generic [ref=e702]:
+        - generic [ref=e703]: YOUR TRAVEL SPACE
+        - heading "A place for your own journey." [level=1] [ref=e704]: A place foryour own journey.
+      - generic [ref=e705]:
+        - generic [ref=e710]:
+          - strong [ref=e711]: Guest traveller
+          - generic [ref=e712]: Exploring Namangan
+        - generic [ref=e713]: GUEST
+      - generic [ref=e714]:
+        - generic [ref=e715]:
+          - strong [ref=e716]: "1"
+          - generic [ref=e717]: Saved places
+        - generic [ref=e718]:
+          - strong [ref=e719]: "1"
+          - generic [ref=e720]: Visited
+        - generic [ref=e721]:
+          - strong [ref=e722]: "1"
+          - generic [ref=e723]: Trip plans
+      - generic [ref=e724]:
+        - generic [ref=e725]:
+          - generic [ref=e726]: LOCAL PREVIEW · SAMPLE DATA
+          - heading "Namangan demo trip" [level=2] [ref=e727]
+          - paragraph [ref=e728]: Load example saved places, one visited stop, a city itinerary, guide conversation, and an editable 1,200,000 UZS planning estimate. This replaces the current local demo selections.
+        - button "Load demo data" [ref=e729] [cursor=pointer]
+      - generic [ref=e730]:
+        - generic [ref=e732]:
+          - generic [ref=e733]: YOUR TRAVEL SPACE
+          - heading "Pick up where you left off" [level=2] [ref=e734]
+        - generic [ref=e735]:
+          - button "My trip Namangan day outline" [ref=e736] [cursor=pointer]:
+            - generic [ref=e740]:
+              - generic [ref=e741]: My trip
+              - generic [ref=e742]: Namangan day outline
+          - button "Pocket phrasebook Uzbek phrases with English and Russian" [ref=e745] [cursor=pointer]:
+            - generic [ref=e752]:
+              - generic [ref=e753]: Pocket phrasebook
+              - generic [ref=e754]: Uzbek phrases with English and Russian
+          - button "Tickets & bookings No bookings in this preview" [ref=e757] [cursor=pointer]:
+            - generic [ref=e761]:
+              - generic [ref=e762]: Tickets & bookings
+              - generic [ref=e763]: No bookings in this preview
+          - button "Travel passport 1 places marked visited" [ref=e766] [cursor=pointer]:
+            - generic [ref=e771]:
+              - generic [ref=e772]: Travel passport
+              - generic [ref=e773]: 1 places marked visited
+      - generic [ref=e776]:
+        - generic [ref=e778]:
+          - generic [ref=e779]: SAVED PLACES
+          - heading "Keep exploring" [level=2] [ref=e780]
+        - button "Axsikent" [ref=e782] [cursor=pointer]
+      - region "Account settings" [ref=e789]:
+        - button "Notifications" [ref=e790] [cursor=pointer]
+        - button "Preferences & privacy" [ref=e796] [cursor=pointer]
+        - button "Help and about" [ref=e803] [cursor=pointer]
+      - paragraph [ref=e810]: Qadam preview · Saved places and preferences stay in this browser.
+  - generic [ref=e199]:
+    - button "Search" [ref=e200] [cursor=pointer]
+    - button "Settings" [ref=e204] [cursor=pointer]

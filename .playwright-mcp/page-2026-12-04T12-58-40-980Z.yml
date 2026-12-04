@@ -1,0 +1,93 @@
+- generic [ref=f2e3]:
+  - main [ref=f2e32]:
+    - generic [ref=f2e33]:
+      - button "Qadam home" [ref=f2e34] [cursor=pointer]:
+        - generic "Qadam" [ref=f2e35]: qadam
+      - 'button "Current city: Namangan" [ref=f2e40] [cursor=pointer]': Namangan
+      - button "Notifications" [ref=f2e46] [cursor=pointer]
+    - generic [ref=f2e50]:
+      - generic [ref=f2e51]:
+        - generic [ref=f2e52]:
+          - generic [ref=f2e53]: A LOCAL GUIDE TO NAMANGAN
+          - heading "Find your own pace in the valley." [level=1] [ref=f2e54]
+          - paragraph [ref=f2e55]: Start with a place, a story, or a slow afternoon.
+        - button "Search destinations and local guide" [ref=f2e56] [cursor=pointer]:
+          - generic [ref=f2e60]: Where would you like to go?
+          - generic [ref=f2e61]: Ctrl / ⌘ K
+      - generic [ref=f2e62]:
+        - img "Spring orchards and distant mountains in the Fergana Valley" [ref=f2e63]
+        - generic [ref=f2e65]:
+          - generic [ref=f2e66]: A PLACE TO BEGIN
+          - button "Save Babur Park" [ref=f2e68] [cursor=pointer]
+        - generic [ref=f2e71]:
+          - generic [ref=f2e72]: FERGANA VALLEY · NAMANGAN
+          - heading "Let the valley set the pace." [level=2] [ref=f2e76]: Let the valleyset the pace.
+          - button "Begin with the city" [ref=f2e77] [cursor=pointer]
+        - generic [ref=f2e81]: 01 03
+      - generic [ref=f2e83]:
+        - generic [ref=f2e84]:
+          - generic [ref=f2e85]:
+            - generic [ref=f2e86]:
+              - generic [ref=f2e87]:
+                - generic [ref=f2e88]: A FEW GOOD STARTS
+                - heading "What are you in the mood for?" [level=2] [ref=f2e89]
+              - button "See the map" [ref=f2e90] [cursor=pointer]
+            - generic [ref=f2e93]:
+              - button "Places" [ref=f2e94] [cursor=pointer]
+              - button "Ask the guide" [ref=f2e99] [cursor=pointer]
+              - button "Day trip" [ref=f2e105] [cursor=pointer]
+              - button "Plan a day" [ref=f2e111] [cursor=pointer]
+          - generic [ref=f2e116]:
+            - generic [ref=f2e117]:
+              - generic [ref=f2e118]:
+                - generic [ref=f2e119]: A LITTLE LOCAL CONTEXT
+                - heading "Around the city centre" [level=2] [ref=f2e120]
+              - button "Open map" [ref=f2e121] [cursor=pointer]
+            - paragraph [ref=f2e124]: Three stops the national tourism guide groups around Babur Park. Check opening details locally before you set out.
+            - generic [ref=f2e125]:
+              - article [ref=f2e126]:
+                - button "01 Babur Park Park · Namangan" [ref=f2e127] [cursor=pointer]:
+                  - generic [ref=f2e128]: "01"
+                  - generic [ref=f2e129]:
+                    - strong [ref=f2e130]: Babur Park
+                    - generic [ref=f2e131]: Park · Namangan
+                - button "Save Babur Park" [ref=f2e135] [cursor=pointer]
+              - article [ref=f2e138]:
+                - button "02 Namangani Mausoleum Heritage · Namangan" [ref=f2e139] [cursor=pointer]:
+                  - generic [ref=f2e140]: "02"
+                  - generic [ref=f2e141]:
+                    - strong [ref=f2e142]: Namangani Mausoleum
+                    - generic [ref=f2e143]: Heritage · Namangan
+                - button "Save Namangani Mausoleum" [ref=f2e147] [cursor=pointer]
+              - article [ref=f2e150]:
+                - button "03 Museum of Local Lore Museum · Namangan" [ref=f2e151] [cursor=pointer]:
+                  - generic [ref=f2e152]: "03"
+                  - generic [ref=f2e153]:
+                    - strong [ref=f2e154]: Museum of Local Lore
+                    - generic [ref=f2e155]: Museum · Namangan
+                - button "Save Museum of Local Lore" [ref=f2e159] [cursor=pointer]
+        - complementary [ref=f2e162]:
+          - generic [ref=f2e163]:
+            - generic [ref=f2e168]: YOUR LOCAL GUIDE
+            - heading "Curious about something nearby?" [level=3] [ref=f2e169]: Curious aboutsomething nearby?
+            - paragraph [ref=f2e170]: Ask a question and get an answer from the places in this guide.
+            - button "Ask the guide" [ref=f2e171] [cursor=pointer]
+            - generic [ref=f2e174]: Preview · curated notes, no live AI connection
+          - generic [ref=f2e175]:
+            - generic [ref=f2e176]: A DAY, AT YOUR PACE
+            - heading "A gentle city day" [level=3] [ref=f2e180]
+            - paragraph [ref=f2e181]: Babur Park and nearby cultural stops, with time left to wander.
+            - generic [ref=f2e182]: 3 nearby places
+            - button "Shape this day" [ref=f2e187] [cursor=pointer]
+          - 'button "PHOTO: A. XASANOV · CC BY-SA 4.0 BEYOND THE CITY Axsikent A day trip to look into" [ref=f2e190] [cursor=pointer]':
+            - generic [ref=f2e192]: "PHOTO: A. XASANOV · CC BY-SA 4.0"
+            - generic [ref=f2e193]: BEYOND THE CITY
+            - strong [ref=f2e194]: Axsikent
+            - generic [ref=f2e195]: A day trip to look into
+      - paragraph [ref=f2e199]: Local details are sourced; live availability, access, hours and prices are not connected.
+  - navigation "Primary navigation" [ref=f2e202]:
+    - button "Explore" [ref=f2e203] [cursor=pointer]
+    - button "Map" [ref=f2e209] [cursor=pointer]
+    - button "Guide" [ref=f2e214] [cursor=pointer]
+    - button "Wallet" [ref=f2e220] [cursor=pointer]
+    - button "Profile" [ref=f2e226] [cursor=pointer]

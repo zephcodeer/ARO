@@ -1,0 +1,15 @@
+- main [ref=e4]:
+  - generic [ref=e6]:
+    - generic "Qadam" [ref=e7]: qadam
+    - button "English" [ref=e12] [cursor=pointer]
+  - generic [ref=e20]:
+    - generic [ref=e21]: A NEW WAY TO FIND YOUR WAY
+    - heading [level=1] [ref=e22]:
+      - text: Take the long way.
+      - emphasis [ref=e23]: Find more.
+    - paragraph [ref=e24]: Local stories, thoughtful places, and a little more room to wander through Namangan.
+    - button "Explore as a guest" [ref=e25] [cursor=pointer]
+    - generic [ref=e28]: No account needed to look around
+  - generic [ref=e29]:
+    - generic [ref=e30]: Made for curious days in Uzbekistan
+    - generic [ref=e31]: 01 / 03
