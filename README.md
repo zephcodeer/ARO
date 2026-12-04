@@ -15,6 +15,13 @@ The app is built with Vite, React, TypeScript, Leaflet, and OpenStreetMap tiles.
 
 `ARO-home.html` is a self-contained export of the ARO homepage. Its images are embedded in the file, so it can be opened directly in a browser without installing dependencies or running a server.
 
+## Design previews
+
+- [Desktop homepage](previews/aro-home-desktop.png)
+- [Destination cards](previews/aro-destination-cards.png)
+- [Mobile homepage](previews/aro-home-mobile.png)
+- [Standalone HTML capture](previews/aro-home-html-export.png)
+
 ## Product boundaries
 
 This is a local demonstration, not a production travel service. Guide replies use a small curated dataset rather than a live AI. Map tiles require connectivity; route calculation and offline maps are not connected. There is no account, booking inventory, weather feed, payment provider, exchange-rate feed, or live opening information. Unknown facts are shown as unavailable.
