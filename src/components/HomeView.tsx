@@ -5,18 +5,21 @@ import {
   ArrowUpCircle,
   ArrowUpRight,
   Bookmark,
+  Building2,
   CalendarDays,
   Camera,
   CheckCircle2,
+  ChevronRight,
   Compass,
   ExternalLink,
   Footprints,
   Globe2,
-  Info,
+  Landmark,
   MapPin,
   Navigation,
   Search,
   Sparkles,
+  Trees,
   WalletCards,
 } from 'lucide-react';
 import { copy, places, seasonalFestival, travelPhrases, type Place } from '../data';
@@ -34,6 +37,7 @@ const homeStories = [
     image: '/assets/editorial/fergana-spring.png',
     alt: 'Spring orchards and mountains in the Fergana Valley',
     artNote: 'VALLEY EDITORIAL LANDSCAPE',
+    position: '52% 48%',
   },
   {
     id: 'heritage',
@@ -45,6 +49,7 @@ const homeStories = [
     image: '/assets/sayohat/namangan-architecture-illustration.jpg',
     alt: 'Illustrative architectural artwork inspired by Central Asian tilework',
     artNote: 'ILLUSTRATIVE ARTWORK · NOT A SITE PHOTOGRAPH',
+    position: '50% 40%',
   },
   {
     id: 'festival',
@@ -56,6 +61,7 @@ const homeStories = [
     image: '/assets/sayohat/flower-park-illustration.jpg',
     alt: 'Illustrative flower park artwork',
     artNote: 'ILLUSTRATIVE ARTWORK · FESTIVAL DATES VARY',
+    position: '50% 44%',
   },
 ];
 
@@ -146,27 +152,42 @@ export function HomeView({
       <section className="bento-dashboard" aria-label="Namangan travel overview">
         <button className="bento-summary-card" onClick={onPassport}>
           <div className="bento-summary-body">
-            <span className="bento-card-label">
-              <Compass size={15} aria-hidden="true" />
-              <span>Namangan Overview</span>
-            </span>
+            <div className="bento-summary-head">
+              <span className="bento-card-label">
+                <Compass size={15} aria-hidden="true" />
+                <span>Namangan Overview</span>
+              </span>
+              <span className="bento-summary-cue" aria-hidden="true">
+                <span>Passport</span>
+                <ChevronRight size={13} strokeWidth={2.4} />
+              </span>
+            </div>
             <div className="bento-summary-metrics tabular-nums">
               <div className="bento-metric-col">
-                <span className="bento-metric-caption">Saved</span>
+                <span className="bento-metric-caption">
+                  <i className="bento-ring-dot bento-ring-dot--pink" aria-hidden="true" />
+                  <span>Saved</span>
+                </span>
                 <strong className="bento-metric-value">
                   {saved.length}
                   <small>{saved.length === 1 ? 'place' : 'places'}</small>
                 </strong>
               </div>
               <div className="bento-metric-col">
-                <span className="bento-metric-caption">Visited</span>
+                <span className="bento-metric-caption">
+                  <i className="bento-ring-dot bento-ring-dot--green" aria-hidden="true" />
+                  <span>Visited</span>
+                </span>
                 <strong className="bento-metric-value">
                   {visited.length}
                   <small>of {places.length}</small>
                 </strong>
               </div>
               <div className="bento-metric-col">
-                <span className="bento-metric-caption">Mapped</span>
+                <span className="bento-metric-caption">
+                  <i className="bento-ring-dot bento-ring-dot--cyan" aria-hidden="true" />
+                  <span>Mapped</span>
+                </span>
                 <strong className="bento-metric-value">
                   {mappedCount}
                   <small>pins</small>
@@ -206,7 +227,7 @@ export function HomeView({
             value={`${travelPhrases.length}`}
             unit="phrases"
             status="UZ · EN · RU"
-            tone="blue"
+            tone="indigo"
             fill={0.62}
             onClick={onPhrasebook}
           />
@@ -216,7 +237,7 @@ export function HomeView({
             value={dailyK}
             unit={dailyBudget > 0 ? 'UZS/d' : 'UZS'}
             status={dailyBudget > 0 ? `${validDays}d split` : 'Set note'}
-            tone="blue"
+            tone="amber"
             fill={budgetGauge}
             onClick={() => onTab('wallet')}
           />
@@ -230,7 +251,13 @@ export function HomeView({
         tabIndex={0}
         onKeyDown={handleHeroKeyDown}
       >
-        <MediaImage key={story.id + '-image'} src={story.image} alt={story.alt} fallbackLabel={storyPlace.name} />
+        <MediaImage
+          key={story.id + '-image'}
+          src={story.image}
+          alt={story.alt}
+          fallbackLabel={storyPlace.name}
+          objectPosition={story.position}
+        />
         <div className="hero-shade" />
         <div className="hero-topline">
           <span className="hero-kicker">
@@ -256,7 +283,8 @@ export function HomeView({
           </span>
           <h2>{story.title}</h2>
           <button className="hero-link" onClick={() => onPlace(story.placeId)}>
-            {story.action} <ArrowUpRight size={17} aria-hidden="true" />
+            <span>{story.action}</span>
+            <ArrowUpRight size={15} aria-hidden="true" />
           </button>
         </div>
         <div className="hero-carousel-controls" aria-label="Featured story controls">
@@ -326,108 +354,143 @@ export function HomeView({
               you set out.
             </p>
             <div className="place-list">
-              {places.slice(0, 3).map((item, index) => (
-                <article className="place-row" key={item.id}>
-                  <button className="place-row-main" onClick={() => onPlace(item.id)}>
-                    <span className="place-number tabular-nums">0{index + 1}</span>
-                    <span className="place-row-copy">
-                      <strong>{item.name}</strong>
-                      <small>{item.kind}</small>
-                    </span>
-                    <ArrowUpRight size={17} className="place-arrow" aria-hidden="true" />
-                  </button>
-                  <button
-                    className={saved.includes(item.id) ? 'place-save is-saved' : 'place-save'}
-                    aria-label={
-                      saved.includes(item.id) ? 'Remove ' + item.name + ' from saved places' : 'Save ' + item.name
-                    }
-                    onClick={() => onSave(item.id)}
-                  >
-                    <Bookmark size={17} fill={saved.includes(item.id) ? 'currentColor' : 'none'} />
-                  </button>
-                </article>
-              ))}
+              {places.slice(0, 3).map((item, index) => {
+                const ticketTones = ['sky', 'warm', 'peach'] as const;
+                const TicketIcon = index === 0 ? Trees : index === 1 ? Landmark : Building2;
+                const isSaved = saved.includes(item.id);
+                return (
+                  <article className={`place-row place-ticket place-ticket--${ticketTones[index % 3]}`} key={item.id}>
+                    <div className="place-ticket-stub" aria-hidden="true">
+                      <span className="place-ticket-badge">
+                        <TicketIcon size={19} strokeWidth={2.05} />
+                      </span>
+                    </div>
+                    <div className="place-ticket-panel">
+                      <div className="place-ticket-head">
+                        <div className="place-ticket-copy">
+                          <span className="place-ticket-meta tabular-nums">
+                            0{index + 1} · {item.kind}
+                          </span>
+                          <button className="place-ticket-title-btn" onClick={() => onPlace(item.id)}>
+                            <strong>{item.name}</strong>
+                            <span>{item.short}</span>
+                          </button>
+                        </div>
+                        <button
+                          className={isSaved ? 'place-save is-saved' : 'place-save'}
+                          aria-label={isSaved ? 'Remove ' + item.name + ' from saved places' : 'Save ' + item.name}
+                          onClick={() => onSave(item.id)}
+                        >
+                          <Bookmark size={16} fill={isSaved ? 'currentColor' : 'none'} />
+                        </button>
+                      </div>
+                      <button className="place-ticket-cta" onClick={() => onPlace(item.id)}>
+                        <span>Explore</span>
+                        <ChevronRight size={14} strokeWidth={2.4} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </section>
-          <div className="regional-card">
-            <button
-              className="regional-card-media"
-              onClick={() => onPlace('axsikent')}
-              aria-label="Open details for Axsikent"
-            >
-              <MediaImage
-                src="/assets/photography/axsikent-landscape.jpg"
-                alt=""
-                fallbackLabel="Axsikent"
-                objectPosition="center 10%"
-              />
-            </button>
-            <div className="regional-shade" aria-hidden="true" />
-            <div className="regional-topline">
+          <article className="regional-card">
+            <div className="regional-media-box">
+              <button
+                className="regional-card-media"
+                onClick={() => onPlace('axsikent')}
+                aria-label="Open details for Axsikent"
+              >
+                <MediaImage
+                  src="/assets/photography/axsikent-landscape.jpg"
+                  alt=""
+                  fallbackLabel="Axsikent"
+                  objectPosition="center 12%"
+                />
+              </button>
               <span className="card-corner-badge">Beyond the city</span>
+              <button
+                className={saved.includes('axsikent') ? 'framed-card-save is-saved' : 'framed-card-save'}
+                onClick={() => onSave('axsikent')}
+                aria-label={
+                  saved.includes('axsikent') ? 'Remove Axsikent from saved places' : 'Save Axsikent'
+                }
+              >
+                <Bookmark size={16} fill={saved.includes('axsikent') ? 'currentColor' : 'none'} />
+              </button>
               <span className="regional-credit">Photo · CC BY-SA 4.0</span>
             </div>
             <div className="regional-bottom">
-              <div className="regional-header-row">
-                <div>
-                  <strong>Axsikent</strong>
-                  <span className="regional-sub">Archaeological site · Namangan Region</span>
-                </div>
-              </div>
+              <span className="regional-kicker">Archaeological site · Namangan Region</span>
+              <button className="regional-title-btn" onClick={() => onPlace('axsikent')}>
+                <strong>Axsikent</strong>
+                <span className="regional-sub">A slower day trip beyond the city.</span>
+              </button>
               <div className="regional-specs">
                 <span>
-                  <MapPin size={13} aria-hidden="true" /> Region
+                  <MapPin size={13} aria-hidden="true" />
+                  <span>Region</span>
                 </span>
                 <span>
-                  <Navigation size={13} aria-hidden="true" /> Pinned
+                  <Navigation size={13} aria-hidden="true" />
+                  <span>Pinned</span>
                 </span>
                 <span>
-                  <Camera size={13} aria-hidden="true" /> Photo
+                  <Camera size={13} aria-hidden="true" />
+                  <span>Photo</span>
                 </span>
               </div>
               <div className="regional-cta-row">
                 <span className="regional-tag-pill">Day trip</span>
                 <button className="regional-cta" onClick={() => onPlace('axsikent')}>
-                  Explore place <ArrowUpRight size={15} aria-hidden="true" />
+                  <span>Explore place</span>
+                  <ChevronRight size={15} strokeWidth={2.3} aria-hidden="true" />
                 </button>
               </div>
             </div>
-          </div>
+          </article>
         </div>
 
         <aside className="home-side-column">
           <section className="guide-invite">
-            <span className="invite-icon" aria-hidden="true">
-              <Sparkles size={19} />
-            </span>
-            <span className="eyebrow">YOUR LOCAL GUIDE</span>
+            <div className="guide-invite-top">
+              <span className="eyebrow">YOUR LOCAL GUIDE</span>
+              <span className="invite-icon" aria-hidden="true">
+                <Sparkles size={18} strokeWidth={2.05} />
+              </span>
+            </div>
             <h3>
               Curious about
               <br />
               something nearby?
             </h3>
             <p>Ask a question and get an answer from the places in this guide.</p>
-            <button onClick={onGuide}>
-              Ask the guide <ArrowRight size={15} aria-hidden="true" />
+            <button className="guide-invite-cta" onClick={onGuide}>
+              <span>Ask the guide</span>
+              <ChevronRight size={15} strokeWidth={2.3} aria-hidden="true" />
             </button>
             <small>Preview · curated notes, no live AI connection</small>
           </section>
           <section className="plan-teaser">
             <div className="plan-teaser-top">
               <span className="eyebrow">A DAY, AT YOUR PACE</span>
-              <CalendarDays size={18} aria-hidden="true" />
+              <span className="plan-teaser-icon" aria-hidden="true">
+                <CalendarDays size={17} strokeWidth={2.05} />
+              </span>
             </div>
             <h3>A gentle city day</h3>
             <p>Babur Park and nearby cultural stops, with time left to wander.</p>
             <div className="plan-mini-stops">
-              <i aria-hidden="true" />
-              <i aria-hidden="true" />
-              <i aria-hidden="true" />
+              <span className="plan-mini-dots" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
               <b>3 nearby places</b>
             </div>
-            <button className="outline-button" onClick={onItinerary}>
+            <button className="plan-teaser-cta" onClick={onItinerary}>
               <span>{itinerarySaved ? 'Open your saved day' : 'Shape this day'}</span>
-              <ArrowRight size={15} aria-hidden="true" />
+              <ChevronRight size={15} strokeWidth={2.3} aria-hidden="true" />
             </button>
           </section>
         </aside>
@@ -436,28 +499,27 @@ export function HomeView({
       <section className="home-festival">
         <div className="home-festival-art">
           <MediaImage src="/assets/sayohat/flower-park-illustration.jpg" alt="" fallbackLabel={seasonalFestival.title} />
-          <span className="image-origin-label">Illustrative artwork</span>
+        </div>
+        <div className="home-festival-shade" aria-hidden="true" />
+        <div className="home-festival-topline">
+          <span className="home-festival-brand">ARO</span>
+          <a className="home-festival-calendar" href={seasonalFestival.sourceUrl} target="_blank" rel="noreferrer">
+            <span>Official calendar</span>
+            <ExternalLink size={12} aria-hidden="true" />
+          </a>
         </div>
         <div className="home-festival-copy">
-          <span className="eyebrow">{seasonalFestival.label}</span>
-          <h2>{seasonalFestival.title}</h2>
-          <p>{seasonalFestival.description}</p>
-          <span className="home-festival-status">{seasonalFestival.status}</span>
+          <div className="home-festival-text">
+            <h2>Namangan Flower Festival</h2>
+            <p>Floral displays and cultural events every spring in Namangan.</p>
+          </div>
           <div className="home-festival-actions">
-            <button className="primary-button" onClick={onCategories}>
-              Explore the guide <ArrowRight size={15} aria-hidden="true" />
+            <button className="home-festival-cta" onClick={onCategories}>
+              Explore More
             </button>
-            <a href={seasonalFestival.sourceUrl} target="_blank" rel="noreferrer">
-              Official calendar <ExternalLink size={14} aria-hidden="true" />
-            </a>
           </div>
         </div>
       </section>
-
-      <p className="source-note">
-        <Info size={14} aria-hidden="true" />
-        <span>Local details are sourced; live availability, access, hours and prices are not connected.</span>
-      </p>
     </div>
   );
 }
@@ -515,7 +577,8 @@ function HomeStoryCard({
           </span>
         </div>
         <button className="framed-card-cta" onClick={onOpen}>
-          View Details
+          <span>View Details</span>
+          <ChevronRight size={14} strokeWidth={2.3} aria-hidden="true" />
         </button>
       </div>
     </article>
@@ -570,7 +633,7 @@ function BentoWidget({
   value: string;
   unit: string;
   status: string;
-  tone: 'green' | 'blue';
+  tone: 'green' | 'blue' | 'indigo' | 'amber';
   fill: number;
   onClick: () => void;
 }) {
@@ -581,7 +644,9 @@ function BentoWidget({
     <button className={`bento-widget bento-widget--${tone}`} onClick={onClick}>
       <div className="bento-widget-copy">
         <span className="bento-card-label">
-          <Icon size={14} aria-hidden="true" />
+          <span className="bento-widget-icon" aria-hidden="true">
+            <Icon size={13} strokeWidth={2.2} />
+          </span>
           <span>{label}</span>
         </span>
         <strong className="bento-widget-metric tabular-nums">

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
-  ArrowRight,
   ArrowUpRight,
+  Bell,
+  Building2,
   Check,
   CircleHelp,
   Clock3,
@@ -11,17 +12,24 @@ import {
   ExternalLink,
   Globe2,
   Info,
+  Landmark,
   Map as MapGlyph,
   MapPin,
   Moon,
+  Plus,
+  QrCode,
   Search,
   ShieldCheck,
   Sparkles,
   Sun,
   Ticket,
+  TrainFront,
+  Trash2,
+  WalletCards,
   X,
 } from 'lucide-react';
 import { dayPlan, languages, places, travelPhrases, type Place } from '../data';
+import { STORE, type WalletPass } from '../types';
 
 export function SearchView({
   query,
@@ -633,111 +641,476 @@ export function PhrasebookView({ onBack, onToast }: { onBack: () => void; onToas
   );
 }
 
-export function TicketsView({ onBack, onExplore }: { onBack: () => void; onExplore: () => void }) {
+const PASS_KIND_OPTIONS: WalletPass['kind'][] = ['Attraction', 'Museum', 'Transit', 'Stay'];
+
+const PASS_TEMPLATES: Omit<WalletPass, 'id'>[] = [
+  {
+    title: 'Afsonalar Vodiysi Entry Note',
+    venue: 'Namangan Park Complex',
+    dateLabel: 'Flexible pass',
+    code: 'NAM-AFS-024',
+    kind: 'Attraction',
+  },
+  {
+    title: 'Museum of Local Lore',
+    venue: 'Central Namangan',
+    dateLabel: 'Check hours locally',
+    code: 'NAM-MUS-108',
+    kind: 'Museum',
+  },
+  {
+    title: 'Tashkent – Namangan Rail',
+    venue: 'Regional Rail Note',
+    dateLabel: 'Booking reference',
+    code: 'UZR-742-NMG',
+    kind: 'Transit',
+  },
+];
+
+function passKindIcon(kind: WalletPass['kind']) {
+  switch (kind) {
+    case 'Transit':
+      return <TrainFront size={17} strokeWidth={1.9} aria-hidden="true" />;
+    case 'Museum':
+      return <Landmark size={17} strokeWidth={1.9} aria-hidden="true" />;
+    case 'Stay':
+      return <Building2 size={17} strokeWidth={1.9} aria-hidden="true" />;
+    case 'Attraction':
+      return <Ticket size={17} strokeWidth={1.9} aria-hidden="true" />;
+  }
+}
+
+export function TicketsView({
+  onBack,
+  onExplore,
+  onToast,
+}: {
+  onBack: () => void;
+  onExplore: () => void;
+  onToast?: (text: string) => void;
+}) {
+  const [passes, setPasses] = useState<WalletPass[]>(() => {
+    try {
+      const raw = localStorage.getItem(STORE.walletTickets);
+      const parsed = raw ? (JSON.parse(raw) as WalletPass[]) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+  const [selectedPassId, setSelectedPassId] = useState<string | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
+
+  const [title, setTitle] = useState('');
+  const [venue, setVenue] = useState('');
+  const [dateLabel, setDateLabel] = useState('Day 1');
+  const [code, setCode] = useState('');
+  const [kind, setKind] = useState<WalletPass['kind']>('Attraction');
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORE.walletTickets, JSON.stringify(passes));
+    } catch {
+      /* storage may be disabled */
+    }
+  }, [passes]);
+
+  useEffect(() => {
+    if (!addOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setAddOpen(false);
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [addOpen]);
+
+  const activePass = passes.find((item) => item.id === selectedPassId) ?? passes[0] ?? null;
+
+  function addPassNote(event: React.FormEvent) {
+    event.preventDefault();
+    if (!title.trim()) {
+      onToast?.('Enter a pass or ticket title');
+      return;
+    }
+    const created: WalletPass = {
+      id: `pass-${Date.now()}`,
+      title: title.trim(),
+      venue: venue.trim() || 'Namangan',
+      dateLabel: dateLabel.trim() || 'Trip note',
+      code: (code.trim() || `ARO-${String(Date.now()).slice(-4)}`).toUpperCase(),
+      kind,
+    };
+    setPasses((prev) => [created, ...prev]);
+    setSelectedPassId(created.id);
+    setTitle('');
+    setVenue('');
+    setCode('');
+    setAddOpen(false);
+    onToast?.('Saved pass note to Wallet');
+  }
+
+  function addQuickTemplate(template: Omit<WalletPass, 'id'>) {
+    const created: WalletPass = { ...template, id: `pass-${Date.now()}` };
+    setPasses((prev) => [created, ...prev]);
+    setSelectedPassId(created.id);
+    onToast?.(`Added ${template.title}`);
+  }
+
+  function removePass(id: string) {
+    setPasses((prev) => prev.filter((item) => item.id !== id));
+    if (selectedPassId === id) setSelectedPassId(null);
+    onToast?.('Pass note removed');
+  }
+
   return (
-    <div className="tickets-page page-enter">
-      <button className="back-link" onClick={onBack}>
-        <ArrowLeft size={17} aria-hidden="true" /> Back
-      </button>
-      <div className="page-heading">
-        <span className="eyebrow">TRAVEL DOCUMENTS</span>
-        <h1>
-          Everything for
-          <br />
-          the journey.
-        </h1>
-        <p>Bookings and passes can live here when connected.</p>
+    <>
+      <div className="wallet-page tickets-wallet-page page-enter">
+        <div className="wallet-subpage-top">
+          <button type="button" className="back-link" onClick={onBack}>
+            <ArrowLeft size={17} aria-hidden="true" /> Back
+          </button>
+          <button type="button" className="wallet-pace-edit" onClick={() => setAddOpen(true)}>
+            <Plus size={14} aria-hidden="true" />
+            <span>Add Pass</span>
+          </button>
+        </div>
+
+        <div className="wallet-workspace-grid">
+          <div className="wallet-primary-col">
+            <div className="wallet-section-head">
+              <h1>Tickets &amp; Passes</h1>
+            </div>
+
+            <section className="wallet-obsidian-card wallet-pass-hero" aria-label="Travel pass card">
+              <div className="wallet-card-top">
+                <span className="wallet-card-brand">ARO Passes</span>
+                <span className="wallet-card-currency">
+                  {activePass ? activePass.kind.toUpperCase() : 'LOCAL'}
+                </span>
+              </div>
+
+              <div className="wallet-balance-block">
+                <span className="wallet-balance-label">
+                  {activePass ? activePass.venue : 'Namangan Travel Wallet'}
+                </span>
+                <strong className="wallet-balance-value wallet-pass-title">
+                  {activePass ? activePass.title : 'No passes saved yet'}
+                </strong>
+                <span className="wallet-daily-chip tabular-nums">
+                  {activePass
+                    ? `${activePass.dateLabel} · Ref ${activePass.code}`
+                    : 'Keep confirmation codes and entry notes right beside your UZS budget.'}
+                </span>
+              </div>
+
+              <div className="wallet-card-bottom">
+                <span className="wallet-card-number tabular-nums">
+                  {activePass ? activePass.code : '•••• •••• PASS'}
+                </span>
+                <button type="button" className="wallet-card-plan-btn" onClick={() => setAddOpen(true)}>
+                  <QrCode size={13} aria-hidden="true" />
+                  <span>{activePass ? 'New Pass' : 'Add Note'}</span>
+                </button>
+              </div>
+            </section>
+
+            <div className="wallet-actions-grid" role="group" aria-label="Ticket actions">
+              <button type="button" className="wallet-action-tile" onClick={() => setAddOpen(true)}>
+                <span className="wallet-tile-badge" aria-hidden="true">
+                  <Plus size={18} strokeWidth={2.2} />
+                </span>
+                <strong>Add Pass</strong>
+              </button>
+
+              <button type="button" className="wallet-action-tile" onClick={onExplore}>
+                <span className="wallet-tile-badge" aria-hidden="true">
+                  <Compass size={18} strokeWidth={2} />
+                </span>
+                <strong>Explore</strong>
+              </button>
+
+              <button type="button" className="wallet-action-tile" onClick={onBack}>
+                <span className="wallet-tile-badge" aria-hidden="true">
+                  <WalletCards size={18} strokeWidth={2} />
+                </span>
+                <strong>Wallet</strong>
+              </button>
+            </div>
+          </div>
+
+          <section className="wallet-ledger-col" aria-label="Saved passes and quick templates">
+            <div className="wallet-ledger-head">
+              <h2>Saved Passes</h2>
+              <span className="wallet-pace-meta tabular-nums">{passes.length} total</span>
+            </div>
+
+            {passes.length > 0 ? (
+              <ul className="wallet-tx-list">
+                {passes.map((item) => {
+                  const isActive = activePass?.id === item.id;
+                  return (
+                    <li
+                      key={item.id}
+                      className={isActive ? 'wallet-tx-row wallet-pass-row is-active' : 'wallet-tx-row wallet-pass-row'}
+                    >
+                      <button
+                        type="button"
+                        className="wallet-pass-select"
+                        onClick={() => setSelectedPassId(item.id)}
+                      >
+                        <span className="wallet-tx-icon" aria-hidden="true">
+                          {passKindIcon(item.kind)}
+                        </span>
+                        <div className="wallet-tx-copy">
+                          <strong>{item.title}</strong>
+                          <span className="tabular-nums">
+                            {item.venue} · {item.code}
+                          </span>
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        className="wallet-tx-delete"
+                        onClick={() => removePass(item.id)}
+                        aria-label={`Remove ${item.title}`}
+                      >
+                        <Trash2 size={14} aria-hidden="true" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="wallet-empty-ledger">
+                <p>
+                  No live bookings are connected in this preview. Save a local ticket or reservation note below to keep
+                  references handy.
+                </p>
+                <div className="wallet-template-list">
+                  {PASS_TEMPLATES.map((tpl) => (
+                    <button
+                      key={tpl.code}
+                      type="button"
+                      className="wallet-preset-btn"
+                      onClick={() => addQuickTemplate(tpl)}
+                    >
+                      + {tpl.title}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <p className="wallet-preview-note">
+              Personal travel notes only — ARO does not issue or verify live tickets or QR boarding passes.
+            </p>
+          </section>
+        </div>
       </div>
-      <div className="empty-tickets">
-        <span className="ticket-illustration" aria-hidden="true">
-          <Ticket size={25} />
-        </span>
-        <span className="eyebrow">NO BOOKINGS YET</span>
-        <h2>
-          Your travel documents
-          <br />
-          will gather here.
-        </h2>
-        <p>
-          There are no tickets or confirmed bookings in this local preview. ARO is not connected to a booking or
-          payment provider.
-        </p>
-        <button className="outline-button" onClick={onExplore}>
-          Explore Namangan <ArrowRight size={16} aria-hidden="true" />
-        </button>
-      </div>
-    </div>
+
+      {addOpen && (
+        <div
+          className="wallet-sheet-backdrop"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setAddOpen(false);
+          }}
+        >
+          <div className="wallet-modal-sheet" role="dialog" aria-modal="true" aria-label="Add local pass note">
+            <span className="wallet-sheet-grabber" aria-hidden="true" />
+            <div className="wallet-modal-head">
+              <h3>Add Pass Note</h3>
+              <button
+                type="button"
+                className="wallet-modal-close"
+                onClick={() => setAddOpen(false)}
+                aria-label="Close modal"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form className="wallet-sheet-form" onSubmit={addPassNote}>
+              <label>
+                Pass or booking title
+                <input
+                  type="text"
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  placeholder="e.g. Tashkent – Namangan Train"
+                  required
+                />
+              </label>
+
+              <div className="wallet-sheet-field">
+                <span>Type</span>
+                <div className="wallet-category-row" role="group" aria-label="Pass type">
+                  {PASS_KIND_OPTIONS.map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      className={kind === option ? 'wallet-preset-btn is-active' : 'wallet-preset-btn'}
+                      onClick={() => setKind(option)}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <label>
+                Location or provider
+                <input
+                  type="text"
+                  value={venue}
+                  onChange={(event) => setVenue(event.target.value)}
+                  placeholder="Namangan Central"
+                />
+              </label>
+
+              <label>
+                Reference code
+                <input
+                  type="text"
+                  value={code}
+                  onChange={(event) => setCode(event.target.value)}
+                  placeholder="Optional · e.g. UZR-742"
+                />
+              </label>
+
+              <label>
+                Date or note
+                <input
+                  type="text"
+                  value={dateLabel}
+                  onChange={(event) => setDateLabel(event.target.value)}
+                  placeholder="Day 1 · Morning"
+                />
+              </label>
+
+              <div className="wallet-sheet-actions">
+                <button
+                  type="button"
+                  className="wallet-sheet-cancel"
+                  onClick={() => setAddOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="wallet-sheet-submit">
+                  Save Pass
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
-export function EmptySecondaryView({ kind, onBack }: { kind: 'notifications' | 'help'; onBack: () => void }) {
+export function EmptySecondaryView({
+  kind,
+  onBack,
+  onOpenWallet,
+}: {
+  kind: 'notifications' | 'help';
+  onBack: () => void;
+  onOpenWallet?: () => void;
+}) {
   const help = kind === 'help';
   return (
-    <div className="secondary-page page-enter">
-      <button className="back-link" onClick={onBack}>
-        <ArrowLeft size={17} aria-hidden="true" /> Back
-      </button>
-      <div className="page-heading">
-        <span className="eyebrow">{help ? 'HELP & ABOUT' : 'NOTIFICATIONS'}</span>
-        <h1>
-          {help ? (
-            <>
-              Travel with
-              <br />
-              clear expectations.
-            </>
-          ) : (
-            <>
-              Nothing urgent
-              <br />
-              to interrupt you.
-            </>
-          )}
-        </h1>
-        <p>
-          {help
-            ? 'ARO is an early Namangan guide prototype.'
-            : 'Travel updates will appear here when a connected service is available.'}
-        </p>
+    <div className="wallet-page secondary-wallet-page page-enter">
+      <div className="wallet-subpage-top">
+        <button type="button" className="back-link" onClick={onBack}>
+          <ArrowLeft size={17} aria-hidden="true" /> Back
+        </button>
       </div>
-      {help ? (
-        <div className="help-list">
-          <div>
-            <span className="setting-icon" aria-hidden="true">
-              <Info size={18} />
-            </span>
-            <span>
-              <b>Local guide notes</b>
-              <small>Every place detail includes its source.</small>
-            </span>
-          </div>
-          <div>
-            <span className="setting-icon" aria-hidden="true">
-              <MapGlyph size={18} />
-            </span>
-            <span>
-              <b>Map data</b>
-              <small>Map tiles and pins come from OpenStreetMap.</small>
-            </span>
-          </div>
-          <div>
-            <span className="setting-icon" aria-hidden="true">
-              <ShieldCheck size={18} />
-            </span>
-            <span>
-              <b>Data in this preview</b>
-              <small>Your preferences stay in this browser.</small>
-            </span>
-          </div>
+
+      <div className="wallet-section-head">
+        <h1>{help ? 'Help & About' : 'Notifications'}</h1>
+      </div>
+
+      <section className="wallet-obsidian-card wallet-compact-banner" aria-label={help ? 'About ARO' : 'Alert status'}>
+        <div className="wallet-card-top">
+          <span className="wallet-card-brand">{help ? 'ARO Guide' : 'Activity'}</span>
+          <span className="wallet-card-currency">{help ? 'PREVIEW' : 'QUIET'}</span>
         </div>
-      ) : (
-        <div className="empty-inline empty-inline--large">
-          <span className="empty-icon" aria-hidden="true">
-            <Info size={19} />
+        <div className="wallet-balance-block">
+          <span className="wallet-balance-label">{help ? 'Namangan Companion' : 'Travel Alerts'}</span>
+          <strong className="wallet-balance-value wallet-pass-title">
+            {help ? 'Clear expectations.' : 'All caught up.'}
+          </strong>
+          <span className="wallet-daily-chip">
+            {help
+              ? 'Local travel notes, offline map pins, and private UZS budget tracking.'
+              : 'Live push alerts stay quiet until a connected booking service is enabled.'}
           </span>
-          <span>No notifications in this preview.</span>
         </div>
-      )}
+      </section>
+
+      <section className="wallet-ledger-col wallet-secondary-card">
+        <div className="wallet-ledger-head">
+          <h2>{help ? 'How It Works' : 'Recent Updates'}</h2>
+          {!help && onOpenWallet && (
+            <button type="button" className="wallet-view-all" onClick={onOpenWallet}>
+              My Wallet
+            </button>
+          )}
+        </div>
+
+        {help ? (
+          <ul className="wallet-tx-list">
+            <li className="wallet-tx-row">
+              <span className="wallet-tx-icon" aria-hidden="true">
+                <Info size={17} />
+              </span>
+              <div className="wallet-tx-copy">
+                <strong>Local guide notes</strong>
+                <span>Every place card links to its curated reference source.</span>
+              </div>
+            </li>
+            <li className="wallet-tx-row">
+              <span className="wallet-tx-icon" aria-hidden="true">
+                <MapGlyph size={17} />
+              </span>
+              <div className="wallet-tx-copy">
+                <strong>Map data</strong>
+                <span>Interactive tiles and location pins use OpenStreetMap.</span>
+              </div>
+            </li>
+            <li className="wallet-tx-row">
+              <span className="wallet-tx-icon" aria-hidden="true">
+                <ShieldCheck size={17} />
+              </span>
+              <div className="wallet-tx-copy">
+                <strong>Private by default</strong>
+                <span>Bookmarks, budget splits, and passes stay on this device.</span>
+              </div>
+            </li>
+          </ul>
+        ) : (
+          <ul className="wallet-tx-list">
+            <li className="wallet-tx-row">
+              <span className="wallet-tx-icon is-fund" aria-hidden="true">
+                <Bell size={17} />
+              </span>
+              <div className="wallet-tx-copy">
+                <strong>UZS Wallet ready</strong>
+                <span>Budget edits, top-ups, and daily allowance updates sync locally.</span>
+              </div>
+            </li>
+            <li className="wallet-tx-row">
+              <span className="wallet-tx-icon" aria-hidden="true">
+                <ShieldCheck size={17} />
+              </span>
+              <div className="wallet-tx-copy">
+                <strong>No external push service</strong>
+                <span>Connected airline or hotel notifications are not active yet.</span>
+              </div>
+            </li>
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

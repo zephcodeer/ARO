@@ -1,204 +1,423 @@
+import { useEffect, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowUpRight,
+  Award,
   Bookmark,
-  CalendarDays,
   ChevronRight,
-  CircleHelp,
-  Compass,
-  Globe2,
-  Info,
+  CreditCard,
+  Fingerprint,
+  HelpCircle,
+  Landmark,
+  Languages,
+  MessageSquareText,
+  Search,
   Settings,
-  Ticket,
+  Shield,
+  SlidersHorizontal,
+  Sparkles,
   UserRound,
+  X,
 } from 'lucide-react';
-import { places } from '../data';
+import { languages, places } from '../data';
+
+const PROFILE_NAME_KEY = 'qadam.profileName.v1';
 
 export function ProfileView({
   saved,
   visited,
   itinerarySaved,
+  remainingUZS,
+  tripDays,
+  language,
+  personalization,
+  onBack,
+  onSearch,
   onLoadDemo,
   onClearDemo,
   onPhrasebook,
   onSettings,
+  onLanguage,
+  onPersonalization,
   onPassport,
   onItinerary,
   onTickets,
+  onWallet,
   onHelp,
   onNotifications,
   onPlace,
+  onToast,
 }: {
   saved: string[];
   visited: string[];
   itinerarySaved: boolean;
+  remainingUZS: number;
+  tripDays: number;
+  language: string;
+  personalization: boolean;
+  onBack: () => void;
+  onSearch: () => void;
   onLoadDemo: () => void;
   onClearDemo: () => void;
   onPhrasebook: () => void;
   onSettings: () => void;
+  onLanguage: () => void;
+  onPersonalization: (value: boolean) => void;
   onPassport: () => void;
   onItinerary: () => void;
   onTickets: () => void;
+  onWallet: () => void;
   onHelp: () => void;
   onNotifications: () => void;
   onPlace: (id: string) => void;
+  onToast: (text: string) => void;
 }) {
-  const visitedLabel = visited.length === 1 ? '1 place marked visited' : `${visited.length} places marked visited`;
+  const [accountSheetOpen, setAccountSheetOpen] = useState(false);
+  const [savedSheetOpen, setSavedSheetOpen] = useState(false);
+  const [travelerName, setTravelerName] = useState(() => {
+    try {
+      return localStorage.getItem(PROFILE_NAME_KEY) || 'Namangan Traveler';
+    } catch {
+      return 'Namangan Traveler';
+    }
+  });
+  const [draftName, setDraftName] = useState(travelerName);
 
-  const actions = [
-    {
-      label: 'My trip',
-      detail: itinerarySaved ? 'Namangan day outline' : 'Start a Namangan plan',
-      Icon: CalendarDays,
-      onClick: onItinerary,
-    },
-    {
-      label: 'Pocket phrasebook',
-      detail: 'Uzbek phrases with English and Russian',
-      Icon: Globe2,
-      onClick: onPhrasebook,
-    },
-    {
-      label: 'Tickets & bookings',
-      detail: 'No bookings in this preview',
-      Icon: Ticket,
-      onClick: onTickets,
-    },
-    {
-      label: 'Travel passport',
-      detail: visitedLabel,
-      Icon: Compass,
-      onClick: onPassport,
-    },
-  ];
+  useEffect(() => {
+    if (!accountSheetOpen && !savedSheetOpen) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setAccountSheetOpen(false);
+        setSavedSheetOpen(false);
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [accountSheetOpen, savedSheetOpen]);
+
+  const currentLangLabel = languages.find((item) => item.id === language)?.label ?? 'English';
+  const hasDemoState = saved.length > 0 || visited.length > 0 || itinerarySaved;
+
+  function saveTravelerProfile(event: React.FormEvent) {
+    event.preventDefault();
+    const cleaned = draftName.trim() || 'Namangan Traveler';
+    setTravelerName(cleaned);
+    try {
+      localStorage.setItem(PROFILE_NAME_KEY, cleaned);
+    } catch {
+      /* storage may be disabled */
+    }
+    setAccountSheetOpen(false);
+    onToast('Traveler profile updated');
+  }
 
   return (
-    <div className="profile-page page-enter">
-      <div className="page-heading">
-        <span className="eyebrow">YOUR TRAVEL SPACE</span>
-        <h1>
-          A place for
-          <br />
-          your own journey.
-        </h1>
-      </div>
-
-      <section className="profile-card">
-        <div className="avatar" aria-hidden="true">
-          <UserRound size={25} />
-        </div>
-        <div>
-          <strong>Guest traveller</strong>
-          <span>Exploring Namangan · Local preview</span>
-        </div>
-      </section>
-
-      <div className="travel-counts tabular-nums">
-        <div>
-          <strong>{saved.length}</strong>
-          <span>{saved.length === 1 ? 'Saved place' : 'Saved places'}</span>
-        </div>
-        <div>
-          <strong>{visited.length}</strong>
-          <span>Visited</span>
-        </div>
-        <div>
-          <strong>{itinerarySaved ? 1 : 0}</strong>
-          <span>{itinerarySaved ? 'Trip plan' : 'Trip plans'}</span>
-        </div>
-      </div>
-
-      <section className="demo-fill-card">
-        <div>
-          <span className="eyebrow">LOCAL PREVIEW · SAMPLE DATA</span>
-          <h2>Namangan demo trip</h2>
-          <p>
-            Load example saved places, one visited stop, a city itinerary, guide conversation, and an editable
-            1,200,000 UZS planning estimate.
-          </p>
-        </div>
-        <div className="demo-fill-actions">
-          <button className="outline-button" onClick={onLoadDemo}>
-            Load sample trip
+    <>
+      <div className="ios-profile-page page-enter">
+        <header className="ios-profile-topbar">
+          <button
+            type="button"
+            className="ios-circle-btn"
+            onClick={onBack}
+            aria-label="Go back"
+          >
+            <ArrowLeft size={18} strokeWidth={1.9} />
           </button>
-          {(saved.length > 0 || visited.length > 0 || itinerarySaved) && (
-            <button className="text-action" onClick={onClearDemo}>
-              Clear all
-            </button>
-          )}
-        </div>
-      </section>
+          <h1>Profile</h1>
+          <button
+            type="button"
+            className="ios-circle-btn"
+            onClick={onSearch}
+            aria-label="Search Namangan"
+          >
+            <Search size={18} strokeWidth={1.9} />
+          </button>
+        </header>
 
-      <section className="profile-section">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">YOUR TRAVEL SPACE</span>
-            <h2>Pick up where you left off</h2>
-          </div>
-        </div>
-        <div className="profile-shortcuts">
-          {actions.map(({ label, detail, Icon, onClick }) => (
-            <button key={label} onClick={onClick}>
-              <span className="shortcut-icon" aria-hidden="true">
-                <Icon size={19} />
-              </span>
-              <span>
-                <b>{label}</b>
-                <small>{detail}</small>
-              </span>
-              <ChevronRight size={17} aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-      </section>
+        <button
+          type="button"
+          className="ios-identity-card ios-stagger-1"
+          onClick={() => {
+            setDraftName(travelerName);
+            setAccountSheetOpen(true);
+          }}
+        >
+          <span className="ios-avatar-badge" aria-hidden="true">
+            <UserRound size={21} strokeWidth={1.9} />
+          </span>
+          <span className="ios-identity-copy">
+            <strong>{travelerName}</strong>
+            <small className="tabular-nums">
+              {saved.length} saved · {visited.length} visited · {remainingUZS.toLocaleString('en-US')} UZS
+            </small>
+          </span>
+          <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+        </button>
 
-      <section className="profile-section">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">SAVED PLACES</span>
-            <h2>{saved.length ? 'Keep exploring' : 'Start your own collection'}</h2>
+        <section className="ios-obsidian-banner ios-stagger-2" aria-label="Namangan Demo Trip">
+          <div className="ios-banner-spark" aria-hidden="true">
+            <Sparkles size={22} fill="currentColor" strokeWidth={1.6} />
           </div>
-        </div>
-        {saved.length ? (
-          <div className="saved-compact-list">
-            {saved.map((id) => {
-              const item = places.find((candidate) => candidate.id === id);
-              return item ? (
-                <button key={id} onClick={() => onPlace(id)}>
-                  <Bookmark size={15} fill="currentColor" aria-hidden="true" />
-                  <span>{item.name}</span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </button>
-              ) : null;
-            })}
+          <div className="ios-banner-copy">
+            <strong>Namangan Trip Pack</strong>
+            <p className="tabular-nums">
+              Curated city stops, {tripDays}-day UZS budget plan, and local guide notes stored privately on device.
+            </p>
           </div>
-        ) : (
-          <div className="empty-inline">
-            <span className="empty-icon" aria-hidden="true">
-              <Bookmark size={19} />
+          <button
+            type="button"
+            className="ios-banner-cta"
+            onClick={onLoadDemo}
+          >
+            <span>{hasDemoState ? 'Refresh' : 'Load Pack'}</span>
+            <ChevronRight size={14} aria-hidden="true" />
+          </button>
+        </section>
+
+        <div className="ios-grouped-card ios-stagger-3" role="group" aria-label="Account and travel tools">
+          <button type="button" className="ios-list-row" onClick={onSettings}>
+            <span className="ios-row-icon" aria-hidden="true">
+              <Settings size={18} strokeWidth={1.75} />
             </span>
-            <span>Save a place from Explore or the map and it will appear here.</span>
-          </div>
-        )}
-      </section>
+            <span className="ios-row-label">Settings</span>
+            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+          </button>
 
-      <section className="settings-list" aria-label="Account settings">
-        <button onClick={onNotifications}>
-          <Info size={18} aria-hidden="true" />
-          <span>Notifications</span>
-          <ChevronRight size={17} aria-hidden="true" />
-        </button>
-        <button onClick={onSettings}>
-          <Settings size={18} aria-hidden="true" />
-          <span>Preferences &amp; privacy</span>
-          <ChevronRight size={17} aria-hidden="true" />
-        </button>
-        <button onClick={onHelp}>
-          <CircleHelp size={18} aria-hidden="true" />
-          <span>Help and about</span>
-          <ChevronRight size={17} aria-hidden="true" />
-        </button>
-      </section>
-      <p className="profile-footnote">ARO preview · Saved places and preferences stay in this browser.</p>
-    </div>
+          <button type="button" className="ios-list-row" onClick={onItinerary}>
+            <span className="ios-row-icon" aria-hidden="true">
+              <CreditCard size={18} strokeWidth={1.75} />
+            </span>
+            <span className="ios-row-label">Trip Plan &amp; Itinerary</span>
+            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+          </button>
+
+          <button type="button" className="ios-list-row" onClick={onPassport}>
+            <span className="ios-row-icon" aria-hidden="true">
+              <Award size={18} strokeWidth={1.75} />
+            </span>
+            <span className="ios-row-label">Travel Passport</span>
+            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+          </button>
+
+          <button type="button" className="ios-list-row" onClick={onWallet}>
+            <span className="ios-row-icon" aria-hidden="true">
+              <Landmark size={18} strokeWidth={1.75} />
+            </span>
+            <span className="ios-row-label">My Wallet &amp; Passes</span>
+            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+          </button>
+
+          <div className="ios-list-row ios-list-row--switch">
+            <span className="ios-row-icon" aria-hidden="true">
+              <Fingerprint size={18} strokeWidth={1.75} />
+            </span>
+            <span className="ios-row-label">Local Personalization</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={personalization}
+              aria-label="Local Personalization"
+              className={personalization ? 'ios-switch is-on' : 'ios-switch'}
+              onClick={() => onPersonalization(!personalization)}
+            >
+              <span className="ios-switch-thumb" />
+            </button>
+          </div>
+        </div>
+
+        <div className="ios-grouped-card ios-stagger-4" role="group" aria-label="Preferences and privacy">
+          <button type="button" className="ios-list-row" onClick={onPhrasebook}>
+            <span className="ios-row-icon" aria-hidden="true">
+              <SlidersHorizontal size={18} strokeWidth={1.75} />
+            </span>
+            <span className="ios-row-label">Pocket Phrasebook</span>
+            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+          </button>
+
+          <button type="button" className="ios-list-row" onClick={onNotifications}>
+            <span className="ios-row-icon" aria-hidden="true">
+              <Shield size={18} strokeWidth={1.75} />
+            </span>
+            <span className="ios-row-label">Privacy &amp; Alerts</span>
+            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+          </button>
+
+          <button type="button" className="ios-list-row" onClick={onHelp}>
+            <span className="ios-row-icon" aria-hidden="true">
+              <HelpCircle size={18} strokeWidth={1.75} />
+            </span>
+            <span className="ios-row-label">Help &amp; Support</span>
+            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="ios-grouped-card ios-stagger-5" role="group" aria-label="Saved places and language">
+          <button type="button" className="ios-list-row" onClick={() => setSavedSheetOpen(true)}>
+            <span className="ios-row-icon" aria-hidden="true">
+              <MessageSquareText size={18} strokeWidth={1.75} />
+            </span>
+            <span className="ios-row-label">Saved Places &amp; Tickets</span>
+            <span className="ios-row-value tabular-nums">{saved.length}</span>
+            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+          </button>
+
+          <button type="button" className="ios-list-row" onClick={onLanguage}>
+            <span className="ios-row-icon" aria-hidden="true">
+              <Languages size={18} strokeWidth={1.75} />
+            </span>
+            <span className="ios-row-label">Language</span>
+            <span className="ios-row-value">{currentLangLabel}</span>
+            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      {accountSheetOpen && (
+        <div
+          className="wallet-sheet-backdrop"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setAccountSheetOpen(false);
+          }}
+        >
+          <div className="wallet-modal-sheet" role="dialog" aria-modal="true" aria-label="Edit traveler profile">
+            <span className="wallet-sheet-grabber" aria-hidden="true" />
+            <div className="wallet-modal-head">
+              <h3>Traveler Profile</h3>
+              <button
+                type="button"
+                className="wallet-modal-close"
+                onClick={() => setAccountSheetOpen(false)}
+                aria-label="Close modal"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form className="wallet-sheet-form" onSubmit={saveTravelerProfile}>
+              <label>
+                Display name
+                <input
+                  type="text"
+                  value={draftName}
+                  onChange={(event) => setDraftName(event.target.value)}
+                  placeholder="Namangan Traveler"
+                />
+              </label>
+
+              {hasDemoState && (
+                <div className="wallet-sheet-preview">
+                  <span>Reset local demo data</span>
+                  <button
+                    type="button"
+                    className="profile-clear-pill"
+                    onClick={() => {
+                      onClearDemo();
+                      setAccountSheetOpen(false);
+                    }}
+                  >
+                    Clear All
+                  </button>
+                </div>
+              )}
+
+              <div className="wallet-sheet-actions">
+                <button
+                  type="button"
+                  className="wallet-sheet-cancel"
+                  onClick={() => setAccountSheetOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="wallet-sheet-submit">
+                  Save Name
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {savedSheetOpen && (
+        <div
+          className="wallet-sheet-backdrop"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setSavedSheetOpen(false);
+          }}
+        >
+          <div className="wallet-modal-sheet" role="dialog" aria-modal="true" aria-label="Saved places and tickets">
+            <span className="wallet-sheet-grabber" aria-hidden="true" />
+            <div className="wallet-modal-head">
+              <h3>Saved Places</h3>
+              <button
+                type="button"
+                className="wallet-modal-close"
+                onClick={() => setSavedSheetOpen(false)}
+                aria-label="Close modal"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="wallet-sheet-form">
+              {saved.length > 0 ? (
+                <ul className="wallet-tx-list">
+                  {saved.map((id) => {
+                    const item = places.find((candidate) => candidate.id === id);
+                    if (!item) return null;
+                    return (
+                      <li key={id}>
+                        <button
+                          type="button"
+                          className="wallet-tx-row profile-row-btn"
+                          onClick={() => {
+                            setSavedSheetOpen(false);
+                            onPlace(id);
+                          }}
+                        >
+                          <span className="wallet-tx-icon" aria-hidden="true">
+                            <Bookmark size={16} fill="currentColor" strokeWidth={1.8} />
+                          </span>
+                          <div className="wallet-tx-copy">
+                            <strong>{item.name}</strong>
+                            <span>{item.kind}</span>
+                          </div>
+                          <ArrowUpRight size={16} className="profile-row-chevron" aria-hidden="true" />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="wallet-pace-meta">
+                  No places saved yet. Bookmark stops on Explore or Map to keep them handy.
+                </p>
+              )}
+
+              <div className="wallet-sheet-actions">
+                <button
+                  type="button"
+                  className="wallet-sheet-cancel"
+                  onClick={() => {
+                    setSavedSheetOpen(false);
+                    onTickets();
+                  }}
+                >
+                  Open Tickets
+                </button>
+                <button
+                  type="button"
+                  className="wallet-sheet-submit"
+                  onClick={() => setSavedSheetOpen(false)}
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

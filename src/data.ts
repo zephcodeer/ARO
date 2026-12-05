@@ -200,6 +200,40 @@ export const demoSeed = {
   itineraryPlaceIds: dayPlan,
   budgetUZS: "1200000",
   tripDays: "3",
+  walletEntries: [
+    {
+      id: "tx-lunch",
+      title: "Chorsu Choyxona Lunch",
+      category: "Dining" as const,
+      dateLabel: "Today",
+      amountUZS: 68000,
+      type: "expense" as const,
+    },
+    {
+      id: "tx-taxi",
+      title: "Central Taxi to Babur Park",
+      category: "Transport" as const,
+      dateLabel: "Today",
+      amountUZS: 24000,
+      type: "expense" as const,
+    },
+    {
+      id: "tx-museum",
+      title: "Museum of Local Lore Pass",
+      category: "Tickets" as const,
+      dateLabel: "Yesterday",
+      amountUZS: 30000,
+      type: "expense" as const,
+    },
+    {
+      id: "tx-chust",
+      title: "Chust Craft Souvenir",
+      category: "Crafts" as const,
+      dateLabel: "May 28",
+      amountUZS: 95000,
+      type: "expense" as const,
+    },
+  ],
   chat: [
     {
       role: "guide" as const,

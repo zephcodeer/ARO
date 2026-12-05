@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 import { copy, dayPlan, demoSeed, places, type Place, type SupportedCopy } from './data';
-import { STORE, type ChatLine, type Screen, type Tab } from './types';
+import { STORE, type ChatLine, type Screen, type Tab, type WalletTransaction } from './types';
 import { DesktopTopBar, MobileHeader, MobileNav } from './components/Navigation';
 import { WelcomeView } from './components/WelcomeView';
 import { HomeView } from './components/HomeView';
@@ -70,7 +70,11 @@ export default function App() {
   const [chat, setChat] = useState<ChatLine[]>(() => readStored(STORE.chat, demoSeed.chat));
   const [budget, setBudget] = useState(() => readStored(STORE.walletBudget, demoSeed.budgetUZS));
   const [days, setDays] = useState(() => readStored(STORE.walletDays, demoSeed.tripDays));
+  const [walletEntries, setWalletEntries] = useState<WalletTransaction[]>(() =>
+    readStored(STORE.walletEntries, demoSeed.walletEntries),
+  );
   const toastTimer = useRef<number | undefined>(undefined);
+  const appRef = useRef<HTMLDivElement>(null);
 
   const t = copy[(language in copy ? language : 'en') as SupportedCopy];
   const place = places.find((item) => item.id === selectedId) ?? places[0];
@@ -112,9 +116,54 @@ export default function App() {
     persist(STORE.walletDays, days);
   }, [days]);
   useEffect(() => {
+    persist(STORE.walletEntries, walletEntries);
+  }, [walletEntries]);
+  useEffect(() => {
     persist(STORE.demoSeedLoaded, true);
   }, []);
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+
+  useEffect(() => {
+    let rafId = 0;
+
+    const applyGlassVars = () => {
+      rafId = 0;
+      const el = appRef.current;
+      if (!el) return;
+      const progress = Math.min(1, Math.max(0, window.scrollY / 240));
+      const isDark = theme === 'dark';
+      const glassAlpha = (isDark ? 0.78 + progress * 0.11 : 0.78 + progress * 0.12).toFixed(3);
+      const borderAlpha = (isDark ? 0.11 + progress * 0.09 : 0.92 + progress * 0.06).toFixed(3);
+      const blurPx = (20 + progress * 10).toFixed(1);
+      const satPct = Math.round(180 + progress * 35);
+      const shadowOpacity = (isDark ? 0.42 + progress * 0.14 : 0.08 + progress * 0.07).toFixed(3);
+
+      el.style.setProperty(
+        '--glass',
+        isDark ? `rgba(18, 27, 38, ${glassAlpha})` : `rgba(255, 255, 255, ${glassAlpha})`,
+      );
+      el.style.setProperty('--glass-border', `rgba(255, 255, 255, ${borderAlpha})`);
+      el.style.setProperty('--glass-blur', `${blurPx}px`);
+      el.style.setProperty('--glass-sat', `${satPct}%`);
+      el.style.setProperty(
+        '--glass-shadow',
+        `0 ${(12 + progress * 6).toFixed(0)}px ${(34 + progress * 10).toFixed(0)}px rgba(${isDark ? '0, 0, 0' : '15, 32, 54'}, ${shadowOpacity}), 0 2px 8px rgba(${isDark ? '0, 0, 0' : '15, 32, 54'}, ${(isDark ? 0.24 : 0.04).toFixed(2)})`,
+      );
+    };
+
+    const handleScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(applyGlassVars);
+      }
+    };
+
+    applyGlassVars();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [theme]);
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
@@ -209,6 +258,7 @@ export default function App() {
     setChat(demoSeed.chat);
     setBudget(demoSeed.budgetUZS);
     setDays(demoSeed.tripDays);
+    setWalletEntries(demoSeed.walletEntries);
     notify('Sample Namangan trip loaded');
   }
 
@@ -216,6 +266,7 @@ export default function App() {
     setSaved([]);
     setVisited([]);
     setItineraryIds([]);
+    setWalletEntries([]);
     notify('Saved places and trip selections cleared');
   }
 
@@ -240,13 +291,11 @@ export default function App() {
     }
   }
 
-  function askGuide(value = chatInput) {
-    const prompt = value.trim();
-    if (!prompt) return;
+  function buildGuideReply(prompt: string) {
     const lower = prompt.toLowerCase();
-    let answer =
+    let text =
       'This preview uses a small set of checked Namangan guide notes. Try asking about the city centre, the museum, or a day trip to Axsikent.';
-    let ids: string[] = [];
+    let placeIds: string[] = [];
     const namedPlace = places.find(
       (item) =>
         lower.includes(item.name.toLowerCase()) ||
@@ -256,27 +305,52 @@ export default function App() {
           .some((token) => token.length > 4 && lower.includes(token)),
     );
     if (namedPlace) {
-      answer = namedPlace.description + ' Please check local notices for current opening and access details.';
-      ids = [namedPlace.id];
+      text = namedPlace.description + ' Please check local notices for current opening and access details.';
+      placeIds = [namedPlace.id];
     } else if (/(extra|day trip|axsikent|outside|regional|chodak|chust)/.test(lower)) {
-      answer =
+      text =
         'For a slower regional day, consider Axsikent. This guide has a place note and map location, but no live transport, opening, or access information. Please check locally before setting out.';
-      ids = ['axsikent'];
+      placeIds = ['axsikent'];
     } else if (/(history|museum|heritage|mausoleum|park|centre|center|nearby|near)/.test(lower)) {
-      answer =
+      text =
         'The tourism overview groups Babur Park, the Namangani Mausoleum, the National Library and the Museum of Local Lore in central Namangan. It describes the latter sites as across the road from the park. Current hours and visitor details are not verified here.';
-      ids = ['babur-park', 'namangani-mausoleum', 'local-lore-museum'];
+      placeIds = ['babur-park', 'namangani-mausoleum', 'local-lore-museum'];
     } else if (/(plan|itinerary|walk|route|day)/.test(lower)) {
-      answer =
+      text =
         'A calm starting outline is Babur Park, followed by the nearby Namangani Mausoleum and Museum of Local Lore. The source places these across the road from one another; this preview does not calculate a walking route or travel time.';
-      ids = dayPlan;
+      placeIds = dayPlan;
+    } else if (/(saved|bookmark|favorite|favourite)/.test(lower)) {
+      const savedPlaces = places.filter((item) => saved.includes(item.id));
+      if (savedPlaces.length > 0) {
+        text = `You currently have ${savedPlaces.length} saved ${savedPlaces.length === 1 ? 'place' : 'places'} in Namangan: ${savedPlaces.map((item) => item.name).join(', ')}. Tap any stop below to inspect details or add it to your itinerary.`;
+        placeIds = savedPlaces.map((item) => item.id);
+      } else {
+        text = 'You have no saved places yet. Explore Babur Park or Axsikent and bookmark stops you would like to keep handy.';
+        placeIds = ['babur-park', 'axsikent'];
+      }
     }
-    setChat((items) => [...items, { role: 'traveler', text: prompt }, { role: 'guide', text: answer, placeIds: ids }]);
+    return { text, placeIds };
+  }
+
+  function appendTravelerMessage(value = chatInput) {
+    const prompt = value.trim();
+    if (!prompt) return null;
+    setChat((items) => [...items, { role: 'traveler', text: prompt }]);
     setChatInput('');
+    return prompt;
+  }
+
+  function completeGuideReply(prompt: string, customNote?: string) {
+    if (customNote) {
+      setChat((items) => [...items, { role: 'guide', text: customNote }]);
+      return;
+    }
+    const reply = buildGuideReply(prompt);
+    setChat((items) => [...items, { role: 'guide', text: reply.text, placeIds: reply.placeIds }]);
   }
 
   return (
-    <div className={theme === 'dark' ? 'app theme-dark' : 'app'}>
+    <div ref={appRef} className={theme === 'dark' ? 'app theme-dark' : 'app'}>
       {screen === 'welcome' ? (
         <WelcomeView language={language} onContinue={enter} onLanguage={() => open('language')} />
       ) : (
@@ -334,8 +408,10 @@ export default function App() {
                 <GuideView
                   chat={chat}
                   input={chatInput}
+                  savedCount={saved.length}
                   onInput={setChatInput}
-                  onSend={askGuide}
+                  onStartPrompt={appendTravelerMessage}
+                  onCompleteReply={completeGuideReply}
                   onReset={resetChat}
                   onPlace={openPlace}
                   onSavePlan={saveDay}
@@ -347,29 +423,57 @@ export default function App() {
                 <WalletView
                   budget={budget}
                   days={days}
+                  entries={walletEntries}
                   onBudget={setBudget}
                   onDays={setDays}
+                  onEntries={setWalletEntries}
                   onTickets={() => open('tickets')}
+                  onNotifications={() => open('notifications')}
                   onToast={notify}
                 />
               )}
-              {screen === 'profile' && (
-                <ProfileView
-                  saved={saved}
-                  visited={visited}
-                  itinerarySaved={itinerarySaved}
-                  onLoadDemo={loadDemoData}
-                  onClearDemo={clearDemoData}
-                  onPhrasebook={() => open('phrasebook')}
-                  onSettings={() => open('settings')}
-                  onPassport={() => open('passport')}
-                  onItinerary={() => open('itinerary')}
-                  onTickets={() => open('tickets')}
-                  onHelp={() => open('help')}
-                  onNotifications={() => open('notifications')}
-                  onPlace={openPlace}
-                />
-              )}
+              {screen === 'profile' && (() => {
+                const numericBudget = Math.max(0, Number.isFinite(Number(budget)) ? Math.round(Number(budget)) : 0);
+                const totalSpent = walletEntries.reduce(
+                  (sum, item) => (item.type === 'expense' ? sum + item.amountUZS : sum),
+                  0,
+                );
+                const remainingUZS = Math.max(0, numericBudget - totalSpent);
+                const tripDays = Math.min(
+                  90,
+                  Math.max(1, Number.isFinite(Number(days)) && Number(days) >= 1 ? Math.round(Number(days)) : 1),
+                );
+                return (
+                  <ProfileView
+                    saved={saved}
+                    visited={visited}
+                    itinerarySaved={itinerarySaved}
+                    remainingUZS={remainingUZS}
+                    tripDays={tripDays}
+                    language={language}
+                    personalization={personalization}
+                    onBack={back}
+                    onSearch={() => launchSearch('')}
+                    onLoadDemo={loadDemoData}
+                    onClearDemo={clearDemoData}
+                    onPhrasebook={() => open('phrasebook')}
+                    onSettings={() => open('settings')}
+                    onLanguage={() => open('language')}
+                    onPersonalization={(next) => {
+                      setPersonalization(next);
+                      notify(next ? 'Personalization enabled' : 'Personalization paused');
+                    }}
+                    onPassport={() => open('passport')}
+                    onItinerary={() => open('itinerary')}
+                    onTickets={() => open('tickets')}
+                    onWallet={() => goTab('wallet')}
+                    onHelp={() => open('help')}
+                    onNotifications={() => open('notifications')}
+                    onPlace={openPlace}
+                    onToast={notify}
+                  />
+                );
+              })()}
               {screen === 'detail' && (
                 <DetailView
                   place={place}
@@ -423,8 +527,16 @@ export default function App() {
                   onBack={back}
                 />
               )}
-              {screen === 'tickets' && <TicketsView onBack={back} onExplore={() => goTab('home')} />}
-              {screen === 'notifications' && <EmptySecondaryView kind="notifications" onBack={back} />}
+              {screen === 'tickets' && (
+                <TicketsView onBack={back} onExplore={() => goTab('home')} onToast={notify} />
+              )}
+              {screen === 'notifications' && (
+                <EmptySecondaryView
+                  kind="notifications"
+                  onBack={back}
+                  onOpenWallet={() => goTab('wallet')}
+                />
+              )}
               {screen === 'help' && <EmptySecondaryView kind="help" onBack={back} />}
               {screen === 'language' && <LanguageView language={language} onLanguage={setLanguage} onBack={back} />}
             </div>

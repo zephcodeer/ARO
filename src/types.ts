@@ -21,6 +21,26 @@ export type ChatLine = {
   placeIds?: string[];
 };
 
+export type WalletCategory = 'Transport' | 'Dining' | 'Tickets' | 'Crafts' | 'Top-up';
+
+export type WalletTransaction = {
+  id: string;
+  title: string;
+  category: WalletCategory;
+  dateLabel: string;
+  amountUZS: number;
+  type: 'expense' | 'fund';
+};
+
+export type WalletPass = {
+  id: string;
+  title: string;
+  venue: string;
+  dateLabel: string;
+  code: string;
+  kind: 'Attraction' | 'Transit' | 'Museum' | 'Stay';
+};
+
 export const STORE = {
   // Keep the existing storage namespace so the ARO rebrand preserves local demo data.
   onboarding: 'qadam.onboarding.v1',
@@ -36,5 +56,7 @@ export const STORE = {
   chat: 'qadam.chat.v1',
   walletBudget: 'qadam.walletBudget.v1',
   walletDays: 'qadam.walletDays.v1',
+  walletEntries: 'qadam.walletEntries.v1',
+  walletTickets: 'qadam.walletTickets.v1',
   demoSeedLoaded: 'qadam.demoSeedLoaded.v1',
 } as const;
