@@ -1,10 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
-import { copy, dayPlan, demoSeed, places, type Place, type SupportedCopy } from './data';
-import { STORE, type ChatLine, type Screen, type Tab, type WalletTransaction } from './types';
+import { copy, dayPlan, demoSeed, places as basePlaces, travelPhrases as basePhrases, type Place, type SupportedCopy } from './data';
+import {
+  STORE,
+  type ChatLine,
+  type PhraseAction,
+  type PhraseChangeSummary,
+  type Screen,
+  type Tab,
+  type TravelPace,
+  type TravelPhrase,
+  type WalletTransaction,
+} from './types';
 import { DesktopTopBar, MobileHeader, MobileNav } from './components/Navigation';
-import { WelcomeView } from './components/WelcomeView';
+import { WelcomeView, type OnboardingResult } from './components/WelcomeView';
 import { HomeView } from './components/HomeView';
 import { CategoryView } from './components/CategoryView';
 import { MapView } from './components/MapView';
@@ -39,6 +49,48 @@ function readDemoList(key: string, fallback: string[]) {
   return stored;
 }
 
+function readStoredPlaces(): Place[] {
+  const raw = readStored<unknown>(STORE.customPlaces, []);
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(
+    (item): item is Place =>
+      Boolean(item) &&
+      typeof item === 'object' &&
+      typeof (item as Place).id === 'string' &&
+      typeof (item as Place).name === 'string' &&
+      typeof (item as Place).short === 'string' &&
+      typeof (item as Place).description === 'string',
+  );
+}
+
+function readStoredPhrases(): TravelPhrase[] {
+  const raw = readStored<unknown>(STORE.phrases, null);
+  if (!Array.isArray(raw)) return basePhrases;
+  const valid = raw.filter(
+    (item): item is TravelPhrase =>
+      Boolean(item) &&
+      typeof item === 'object' &&
+      typeof (item as TravelPhrase).id === 'string' &&
+      typeof (item as TravelPhrase).uzbek === 'string' &&
+      typeof (item as TravelPhrase).english === 'string',
+  );
+  return valid.length > 0 ? valid : basePhrases;
+}
+
+function readStoredProfileName(): string {
+  try {
+    const raw = localStorage.getItem(STORE.profileName);
+    if (!raw) return 'Namangan Traveler';
+    if (raw.startsWith('"')) {
+      const parsed = JSON.parse(raw) as unknown;
+      return typeof parsed === 'string' && parsed.trim() ? parsed : 'Namangan Traveler';
+    }
+    return raw.trim() || 'Namangan Traveler';
+  } catch {
+    return 'Namangan Traveler';
+  }
+}
+
 function persist(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
@@ -47,13 +99,37 @@ function persist(key: string, value: unknown) {
   }
 }
 
+type GuideApiResponse = {
+  reply?: string;
+  recommendedPlaceIds?: string[];
+  addDestinations?: Place[];
+  phraseActions?: PhraseAction[];
+  suggestedTripIds?: string[];
+  error?: string;
+};
+
 export default function App() {
   const [tab, setTab] = useState<Tab>(() => readStored(STORE.tab, 'home'));
   const [screen, setScreen] = useState<Screen>(() =>
-    readStored(STORE.onboarding, false) ? readStored<Tab>(STORE.tab, 'home') : 'welcome',
+    readStored(STORE.onboardingSetup, false) ? readStored<Tab>(STORE.tab, 'home') : 'welcome',
   );
   const [previous, setPrevious] = useState<Screen>('home');
-  const [selectedId, setSelectedId] = useState(places[0].id);
+  const [customPlaces, setCustomPlaces] = useState<Place[]>(() => readStoredPlaces());
+  const allPlaces = useMemo(() => {
+    const baseIds = new Set(basePlaces.map((item) => item.id));
+    const uniqueCustom = customPlaces.filter((item) => !baseIds.has(item.id));
+    return [...basePlaces, ...uniqueCustom];
+  }, [customPlaces]);
+
+  const [phrases, setPhrases] = useState<TravelPhrase[]>(() => readStoredPhrases());
+  const [savedPhrases, setSavedPhrases] = useState<string[]>(() => {
+    const raw = readStored<unknown>(STORE.savedPhrases, []);
+    return Array.isArray(raw) ? raw.filter((item): item is string => typeof item === 'string') : [];
+  });
+  const [travelerName, setTravelerName] = useState<string>(() => readStoredProfileName());
+  const [travelPace, setTravelPace] = useState<TravelPace>(() => readStored(STORE.travelPace, 'balanced'));
+
+  const [selectedId, setSelectedId] = useState(basePlaces[0].id);
   const [language, setLanguage] = useState(() => readStored(STORE.lang, 'en'));
   const [theme, setTheme] = useState<'light' | 'dark'>(() => readStored(STORE.theme, 'light'));
   const [saved, setSaved] = useState<string[]>(() => readDemoList(STORE.saved, demoSeed.savedPlaceIds));
@@ -67,6 +143,8 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [recent, setRecent] = useState<string[]>(() => readStored(STORE.searches, []));
   const [chatInput, setChatInput] = useState('');
+  const [pendingGuidePrompt, setPendingGuidePrompt] = useState<string | null>(null);
+  const [isGuideGenerating, setIsGuideGenerating] = useState(false);
   const [chat, setChat] = useState<ChatLine[]>(() => readStored(STORE.chat, demoSeed.chat));
   const [budget, setBudget] = useState(() => readStored(STORE.walletBudget, demoSeed.budgetUZS));
   const [days, setDays] = useState(() => readStored(STORE.walletDays, demoSeed.tripDays));
@@ -74,10 +152,11 @@ export default function App() {
     readStored(STORE.walletEntries, demoSeed.walletEntries),
   );
   const toastTimer = useRef<number | undefined>(undefined);
+  const guideAbortRef = useRef<AbortController | null>(null);
   const appRef = useRef<HTMLDivElement>(null);
 
   const t = copy[(language in copy ? language : 'en') as SupportedCopy];
-  const place = places.find((item) => item.id === selectedId) ?? places[0];
+  const place = allPlaces.find((item) => item.id === selectedId) ?? allPlaces[0];
   const showNav = screen !== 'welcome' && screen !== 'language';
 
   useEffect(() => {
@@ -110,6 +189,22 @@ export default function App() {
     persist(STORE.chat, chat);
   }, [chat]);
   useEffect(() => {
+    persist(STORE.customPlaces, customPlaces);
+  }, [customPlaces]);
+  useEffect(() => {
+    persist(STORE.phrases, phrases);
+  }, [phrases]);
+  useEffect(() => {
+    persist(STORE.savedPhrases, savedPhrases);
+  }, [savedPhrases]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORE.profileName, travelerName);
+    } catch {
+      /* storage may be disabled */
+    }
+  }, [travelerName]);
+  useEffect(() => {
     persist(STORE.walletBudget, budget);
   }, [budget]);
   useEffect(() => {
@@ -119,9 +214,18 @@ export default function App() {
     persist(STORE.walletEntries, walletEntries);
   }, [walletEntries]);
   useEffect(() => {
+    persist(STORE.travelPace, travelPace);
+  }, [travelPace]);
+  useEffect(() => {
     persist(STORE.demoSeedLoaded, true);
   }, []);
-  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(toastTimer.current);
+      guideAbortRef.current?.abort();
+    },
+    [],
+  );
 
   useEffect(() => {
     let rafId = 0;
@@ -200,20 +304,46 @@ export default function App() {
   }
 
   function back() {
+    if (screen === 'language' && previous === 'welcome') {
+      setScreen('welcome');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     setScreen(previous === 'welcome' ? 'home' : previous);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function enter() {
     persist(STORE.onboarding, true);
+    persist(STORE.onboardingSetup, true);
     setTab('home');
     setScreen('home');
+  }
+
+  function completeOnboarding(result: OnboardingResult) {
+    setLanguage(result.language);
+    setTravelerName(result.name);
+    setTravelPace(result.pace);
+    setDays(result.days);
+    setBudget(result.budget);
+    setPersonalization(result.personalization);
+    persist(STORE.onboarding, true);
+    persist(STORE.onboardingSetup, true);
+    setTab('home');
+    setScreen('home');
+    notify(
+      result.language === 'uz'
+        ? `Xush kelibsiz, ${result.name}!`
+        : result.language === 'ru'
+          ? `Добро пожаловать, ${result.name}!`
+          : `Welcome to ARO, ${result.name}`,
+    );
   }
 
   function toggleSaved(id: string) {
     const next = saved.includes(id) ? saved.filter((item) => item !== id) : [...saved, id];
     setSaved(next);
-    const item = places.find((candidate) => candidate.id === id);
+    const item = allPlaces.find((candidate) => candidate.id === id);
     notify(next.includes(id) ? (item?.name ?? 'Place') + ' saved' : 'Removed from saved places');
   }
 
@@ -221,6 +351,28 @@ export default function App() {
     const next = visited.includes(id) ? visited.filter((item) => item !== id) : [...visited, id];
     setVisited(next);
     notify(next.includes(id) ? 'Added to your travel passport' : 'Removed from your travel passport');
+  }
+
+  function toggleSavedPhrase(uzbekText: string) {
+    setSavedPhrases((prev) => {
+      const next = prev.includes(uzbekText) ? prev.filter((item) => item !== uzbekText) : [...prev, uzbekText];
+      notify(next.includes(uzbekText) ? 'Phrase saved to favorites' : 'Removed from saved phrases');
+      return next;
+    });
+  }
+
+  function removeCustomPhrase(id: string) {
+    const target = phrases.find((item) => item.id === id);
+    setPhrases((prev) => prev.filter((item) => item.id !== id));
+    if (target) {
+      setSavedPhrases((prev) => prev.filter((item) => item !== target.uzbek));
+    }
+    notify('Phrase removed');
+  }
+
+  function resetPhrasesToDefault() {
+    setPhrases(basePhrases);
+    notify('Phrasebook restored to defaults');
   }
 
   function openPlace(id: string) {
@@ -267,10 +419,18 @@ export default function App() {
     setVisited([]);
     setItineraryIds([]);
     setWalletEntries([]);
+    setCustomPlaces([]);
     notify('Saved places and trip selections cleared');
   }
 
+  function stopGuideRequest() {
+    guideAbortRef.current?.abort();
+    guideAbortRef.current = null;
+    setIsGuideGenerating(false);
+  }
+
   function resetChat() {
+    stopGuideRequest();
     setChat([demoSeed.chat[0]]);
     setChatInput('');
     notify('Started a fresh guide session');
@@ -291,68 +451,257 @@ export default function App() {
     }
   }
 
-  function buildGuideReply(prompt: string) {
-    const lower = prompt.toLowerCase();
-    let text =
-      'This preview uses a small set of checked Namangan guide notes. Try asking about the city centre, the museum, or a day trip to Axsikent.';
-    let placeIds: string[] = [];
-    const namedPlace = places.find(
-      (item) =>
-        lower.includes(item.name.toLowerCase()) ||
-        item.name
-          .toLowerCase()
-          .split(/\s+/)
-          .some((token) => token.length > 4 && lower.includes(token)),
-    );
-    if (namedPlace) {
-      text = namedPlace.description + ' Please check local notices for current opening and access details.';
-      placeIds = [namedPlace.id];
-    } else if (/(extra|day trip|axsikent|outside|regional|chodak|chust)/.test(lower)) {
-      text =
-        'For a slower regional day, consider Axsikent. This guide has a place note and map location, but no live transport, opening, or access information. Please check locally before setting out.';
-      placeIds = ['axsikent'];
-    } else if (/(history|museum|heritage|mausoleum|park|centre|center|nearby|near)/.test(lower)) {
-      text =
-        'The tourism overview groups Babur Park, the Namangani Mausoleum, the National Library and the Museum of Local Lore in central Namangan. It describes the latter sites as across the road from the park. Current hours and visitor details are not verified here.';
-      placeIds = ['babur-park', 'namangani-mausoleum', 'local-lore-museum'];
-    } else if (/(plan|itinerary|walk|route|day)/.test(lower)) {
-      text =
-        'A calm starting outline is Babur Park, followed by the nearby Namangani Mausoleum and Museum of Local Lore. The source places these across the road from one another; this preview does not calculate a walking route or travel time.';
-      placeIds = dayPlan;
-    } else if (/(saved|bookmark|favorite|favourite)/.test(lower)) {
-      const savedPlaces = places.filter((item) => saved.includes(item.id));
-      if (savedPlaces.length > 0) {
-        text = `You currently have ${savedPlaces.length} saved ${savedPlaces.length === 1 ? 'place' : 'places'} in Namangan: ${savedPlaces.map((item) => item.name).join(', ')}. Tap any stop below to inspect details or add it to your itinerary.`;
-        placeIds = savedPlaces.map((item) => item.id);
-      } else {
-        text = 'You have no saved places yet. Explore Babur Park or Axsikent and bookmark stops you would like to keep handy.';
-        placeIds = ['babur-park', 'axsikent'];
+  function applyPhraseActions(actions: PhraseAction[]): PhraseChangeSummary[] {
+    if (!actions.length) return [];
+
+    let nextPhrases = [...phrases];
+    let nextSaved = [...savedPhrases];
+    const summaries: PhraseChangeSummary[] = [];
+
+    for (const act of actions) {
+      if (act.action === 'reset') {
+        nextPhrases = [...basePhrases];
+        summaries.push({ action: 'reset', uzbek: 'Default phrasebook restored' });
+        continue;
+      }
+
+      const matchLower = act.matchText?.trim().toLowerCase() ?? '';
+      const findMatchIndex = () => {
+        if (!matchLower) return -1;
+        return nextPhrases.findIndex(
+          (p) =>
+            p.uzbek.toLowerCase() === matchLower ||
+            p.english.toLowerCase() === matchLower ||
+            p.uzbek.toLowerCase().includes(matchLower) ||
+            p.english.toLowerCase().includes(matchLower),
+        );
+      };
+
+      if (act.action === 'add') {
+        const uzbek = act.uzbek?.trim();
+        const english = act.english?.trim();
+        if (!uzbek || !english) continue;
+        const russian = act.russian?.trim() || english;
+        const category = act.category?.trim() || 'Travel';
+        const existingIdx = nextPhrases.findIndex(
+          (p) => p.uzbek.toLowerCase() === uzbek.toLowerCase() || p.english.toLowerCase() === english.toLowerCase(),
+        );
+        if (existingIdx >= 0) {
+          nextPhrases[existingIdx] = {
+            ...nextPhrases[existingIdx],
+            category,
+            english,
+            uzbek,
+            russian,
+            isCustom: true,
+          };
+        } else {
+          nextPhrases = [
+            {
+              id: `phrase-ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              category,
+              english,
+              uzbek,
+              russian,
+              isCustom: true,
+            },
+            ...nextPhrases,
+          ];
+        }
+        if (act.saved && !nextSaved.includes(uzbek)) {
+          nextSaved = [...nextSaved, uzbek];
+        }
+        summaries.push({ action: 'add', uzbek, english, category });
+      } else if (act.action === 'update') {
+        const idx = findMatchIndex();
+        if (idx >= 0) {
+          const prev = nextPhrases[idx];
+          const updatedUzbek = act.uzbek?.trim() || prev.uzbek;
+          const updatedEnglish = act.english?.trim() || prev.english;
+          const updatedRussian = act.russian?.trim() || prev.russian;
+          const updatedCategory = act.category?.trim() || prev.category;
+          if (prev.uzbek !== updatedUzbek && nextSaved.includes(prev.uzbek)) {
+            nextSaved = nextSaved.map((s) => (s === prev.uzbek ? updatedUzbek : s));
+          }
+          nextPhrases[idx] = {
+            ...prev,
+            category: updatedCategory,
+            english: updatedEnglish,
+            uzbek: updatedUzbek,
+            russian: updatedRussian,
+            isCustom: true,
+          };
+          if (act.saved === true && !nextSaved.includes(updatedUzbek)) {
+            nextSaved = [...nextSaved, updatedUzbek];
+          } else if (act.saved === false) {
+            nextSaved = nextSaved.filter((s) => s !== updatedUzbek);
+          }
+          summaries.push({ action: 'update', uzbek: updatedUzbek, english: updatedEnglish, category: updatedCategory });
+        }
+      } else if (act.action === 'remove') {
+        const idx = findMatchIndex();
+        if (idx >= 0) {
+          const removed = nextPhrases[idx];
+          nextPhrases = nextPhrases.filter((_, index) => index !== idx);
+          nextSaved = nextSaved.filter((s) => s !== removed.uzbek);
+          summaries.push({ action: 'remove', uzbek: removed.uzbek, english: removed.english });
+        }
+      } else if (act.action === 'star') {
+        const idx = findMatchIndex();
+        const targetUzbek = idx >= 0 ? nextPhrases[idx].uzbek : act.uzbek?.trim();
+        if (targetUzbek && !nextSaved.includes(targetUzbek)) {
+          nextSaved = [...nextSaved, targetUzbek];
+          summaries.push({ action: 'star', uzbek: targetUzbek });
+        }
+      } else if (act.action === 'unstar') {
+        const idx = findMatchIndex();
+        const targetUzbek = idx >= 0 ? nextPhrases[idx].uzbek : act.uzbek?.trim();
+        if (targetUzbek && nextSaved.includes(targetUzbek)) {
+          nextSaved = nextSaved.filter((s) => s !== targetUzbek);
+          summaries.push({ action: 'unstar', uzbek: targetUzbek });
+        }
       }
     }
-    return { text, placeIds };
+
+    setPhrases(nextPhrases);
+    setSavedPhrases(nextSaved);
+    return summaries;
   }
 
-  function appendTravelerMessage(value = chatInput) {
-    const prompt = value.trim();
-    if (!prompt) return null;
+  async function sendGuidePrompt(rawPrompt: string) {
+    const prompt = rawPrompt.trim();
+    if (!prompt || isGuideGenerating) return;
+
+    const historySnapshot = chat.slice(-10).map((item) => ({ role: item.role, text: item.text }));
     setChat((items) => [...items, { role: 'traveler', text: prompt }]);
     setChatInput('');
-    return prompt;
-  }
+    setIsGuideGenerating(true);
 
-  function completeGuideReply(prompt: string, customNote?: string) {
-    if (customNote) {
-      setChat((items) => [...items, { role: 'guide', text: customNote }]);
-      return;
+    const controller = new AbortController();
+    guideAbortRef.current = controller;
+
+    try {
+      const response = await fetch('/api/guide', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          message: prompt,
+          language,
+          history: historySnapshot,
+          places: allPlaces.map((item) => ({
+            id: item.id,
+            name: item.name,
+            kind: item.kind,
+            short: item.short,
+            hasCoordinates: Boolean(item.coordinates),
+          })),
+          phrases: phrases.map((item) => ({
+            id: item.id,
+            category: item.category,
+            english: item.english,
+            uzbek: item.uzbek,
+            russian: item.russian,
+            isSaved: savedPhrases.includes(item.uzbek),
+          })),
+          savedIds: saved,
+          visitedIds: visited,
+        }),
+      });
+
+      const payload = (await response.json().catch(() => ({}))) as GuideApiResponse;
+      if (!response.ok || !payload.reply) {
+        throw new Error(payload.error || `Guide request failed (${response.status})`);
+      }
+
+      const incomingPlaces = Array.isArray(payload.addDestinations) ? payload.addDestinations : [];
+      let mergedPlaces = allPlaces;
+      if (incomingPlaces.length > 0) {
+        const baseIds = new Set(basePlaces.map((p) => p.id));
+        const normalizedIncoming = incomingPlaces
+          .filter((item) => item.id && item.name && !baseIds.has(item.id))
+          .map((item) => ({ ...item, isCustom: true }));
+
+        if (normalizedIncoming.length > 0) {
+          setCustomPlaces((prev) => {
+            const incomingIds = new Set(normalizedIncoming.map((p) => p.id));
+            return [...normalizedIncoming, ...prev.filter((p) => !incomingIds.has(p.id))];
+          });
+          const existingMap = new Map(allPlaces.map((p) => [p.id, p]));
+          for (const item of normalizedIncoming) {
+            existingMap.set(item.id, item);
+          }
+          mergedPlaces = Array.from(existingMap.values());
+          notify(
+            `Added ${normalizedIncoming.length} ${normalizedIncoming.length === 1 ? 'destination' : 'destinations'} to guide`,
+          );
+        }
+      }
+
+      const validIds = new Set(mergedPlaces.map((p) => p.id));
+      const candidatePlaceIds = [
+        ...(Array.isArray(payload.recommendedPlaceIds) ? payload.recommendedPlaceIds : []),
+        ...incomingPlaces.map((p) => p.id),
+        ...(Array.isArray(payload.suggestedTripIds) ? payload.suggestedTripIds : []),
+      ];
+      const placeIds = [...new Set(candidatePlaceIds)].filter((id) => validIds.has(id));
+
+      const phraseActions = Array.isArray(payload.phraseActions) ? payload.phraseActions : [];
+      const phraseChanges = applyPhraseActions(phraseActions);
+      if (phraseChanges.length > 0) {
+        notify('Pocket Phrasebook updated');
+      }
+
+      setChat((items) => [
+        ...items,
+        {
+          role: 'guide',
+          text: payload.reply!,
+          placeIds: placeIds.length > 0 ? placeIds : undefined,
+          phraseChanges: phraseChanges.length > 0 ? phraseChanges : undefined,
+        },
+      ]);
+    } catch (error) {
+      if (controller.signal.aborted) {
+        setChat((items) => [
+          ...items,
+          { role: 'guide', text: 'Stopped generating response. Ask another question anytime.' },
+        ]);
+        return;
+      }
+      const message = error instanceof Error ? error.message : 'Unable to reach Yo‘lboshchi AI.';
+      setChat((items) => [
+        ...items,
+        {
+          role: 'guide',
+          text: message,
+          isError: true,
+          retryPrompt: prompt,
+        },
+      ]);
+    } finally {
+      if (guideAbortRef.current === controller) {
+        guideAbortRef.current = null;
+      }
+      setIsGuideGenerating(false);
     }
-    const reply = buildGuideReply(prompt);
-    setChat((items) => [...items, { role: 'guide', text: reply.text, placeIds: reply.placeIds }]);
   }
 
   return (
     <div ref={appRef} className={theme === 'dark' ? 'app theme-dark' : 'app'}>
       {screen === 'welcome' ? (
-        <WelcomeView language={language} onContinue={enter} onLanguage={() => open('language')} />
+        <WelcomeView
+          language={language}
+          initialName={travelerName}
+          initialPace={travelPace}
+          initialDays={days}
+          initialBudget={budget}
+          initialPersonalization={personalization}
+          onLanguageChange={setLanguage}
+          onMoreLanguages={() => open('language')}
+          onComplete={completeOnboarding}
+          onSkip={enter}
+        />
       ) : (
         <>
           <DesktopTopBar
@@ -373,6 +722,8 @@ export default function App() {
               {screen === 'home' && (
                 <HomeView
                   t={t}
+                  places={allPlaces}
+                  phraseCount={phrases.length}
                   saved={saved}
                   visited={visited}
                   itineraryCount={itineraryIds.length}
@@ -381,6 +732,7 @@ export default function App() {
                   days={days}
                   onSearch={() => launchSearch('')}
                   onPlace={openPlace}
+                  onMapPlace={mapToPlace}
                   onSave={toggleSaved}
                   onTab={goTab}
                   onCategories={() => open('categories')}
@@ -388,14 +740,44 @@ export default function App() {
                   onPassport={() => open('passport')}
                   onPhrasebook={() => open('phrasebook')}
                   onGuide={() => goTab('guide')}
+                  onGuidePrompt={(prompt) => {
+                    setPrevious('home');
+                    setTab('guide');
+                    setScreen('guide');
+                    setPendingGuidePrompt(prompt);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
                 />
               )}
               {screen === 'categories' && (
-                <CategoryView saved={saved} onSave={toggleSaved} onPlace={openPlace} onBack={back} />
+                <CategoryView
+                  places={allPlaces}
+                  saved={saved}
+                  onSave={toggleSaved}
+                  onPlace={openPlace}
+                  onMapPlace={mapToPlace}
+                  onBack={back}
+                />
               )}
-              {screen === 'phrasebook' && <PhrasebookView onBack={back} onToast={notify} />}
+              {screen === 'phrasebook' && (
+                <PhrasebookView
+                  phrases={phrases}
+                  savedPhrases={savedPhrases}
+                  onToggleSaved={toggleSavedPhrase}
+                  onRemovePhrase={removeCustomPhrase}
+                  onResetPhrases={resetPhrasesToDefault}
+                  onAskGuide={() => {
+                    setTab('guide');
+                    setScreen('guide');
+                    setChatInput('Add useful Uzbek phrases to my Pocket Phrasebook for ');
+                  }}
+                  onBack={back}
+                  onToast={notify}
+                />
+              )}
               {screen === 'map' && (
                 <MapView
+                  places={allPlaces}
                   selectedId={selectedId}
                   saved={saved}
                   onSelect={setSelectedId}
@@ -406,21 +788,28 @@ export default function App() {
               )}
               {screen === 'guide' && (
                 <GuideView
+                  places={allPlaces}
                   chat={chat}
                   input={chatInput}
+                  pendingPrompt={pendingGuidePrompt}
+                  isGenerating={isGuideGenerating}
                   savedCount={saved.length}
+                  phraseCount={phrases.length}
+                  onClearPendingPrompt={() => setPendingGuidePrompt(null)}
                   onInput={setChatInput}
-                  onStartPrompt={appendTravelerMessage}
-                  onCompleteReply={completeGuideReply}
+                  onSendPrompt={sendGuidePrompt}
+                  onStop={stopGuideRequest}
                   onReset={resetChat}
                   onPlace={openPlace}
+                  onMapPlace={mapToPlace}
+                  onOpenPhrasebook={() => open('phrasebook')}
                   onSavePlan={saveDay}
                   tripIds={itineraryIds}
-                  onToast={notify}
                 />
               )}
               {screen === 'wallet' && (
                 <WalletView
+                  travelerName={travelerName}
                   budget={budget}
                   days={days}
                   entries={walletEntries}
@@ -445,6 +834,9 @@ export default function App() {
                 );
                 return (
                   <ProfileView
+                    places={allPlaces}
+                    travelerName={travelerName}
+                    onTravelerNameChange={setTravelerName}
                     saved={saved}
                     visited={visited}
                     itinerarySaved={itinerarySaved}
@@ -452,8 +844,6 @@ export default function App() {
                     tripDays={tripDays}
                     language={language}
                     personalization={personalization}
-                    onBack={back}
-                    onSearch={() => launchSearch('')}
                     onLoadDemo={loadDemoData}
                     onClearDemo={clearDemoData}
                     onPhrasebook={() => open('phrasebook')}
@@ -486,18 +876,37 @@ export default function App() {
                   onMap={() => mapToPlace(place)}
                   onGuide={() => {
                     setPrevious('detail');
+                    setTab('guide');
                     setScreen('guide');
-                    setChatInput('Tell me about ' + place.name);
+                    setPendingGuidePrompt('Tell me more about ' + place.name);
                   }}
                 />
               )}
               {screen === 'search' && (
                 <SearchView
+                  places={allPlaces}
+                  phrases={phrases}
+                  savedIds={saved}
+                  language={language}
                   query={searchQuery}
                   onQuery={setSearchQuery}
                   recent={recent}
                   onSearch={launchSearch}
+                  onRemoveRecent={(value) =>
+                    setRecent((items) => items.filter((item) => item.toLowerCase() !== value.toLowerCase()))
+                  }
                   onPlace={openPlace}
+                  onMapPlace={mapToPlace}
+                  onToggleSave={toggleSaved}
+                  onAskGuide={(prompt) => {
+                    setPrevious('search');
+                    setTab('guide');
+                    setScreen('guide');
+                    setPendingGuidePrompt(prompt);
+                  }}
+                  onOpenMap={() => goTab('map')}
+                  onOpenPhrases={() => open('phrasebook')}
+                  onOpenItinerary={() => open('itinerary')}
                   onBack={back}
                   onClear={() => setRecent([])}
                 />
@@ -510,15 +919,17 @@ export default function App() {
                   onLanguage={() => open('language')}
                   personalization={personalization}
                   onPersonalization={setPersonalization}
+                  onReplayWelcome={() => open('welcome')}
                   onBack={back}
                   onToast={notify}
                 />
               )}
               {screen === 'passport' && (
-                <PassportView visited={visited} saved={saved} onPlace={openPlace} onBack={back} />
+                <PassportView places={allPlaces} visited={visited} saved={saved} onPlace={openPlace} onBack={back} />
               )}
               {screen === 'itinerary' && (
                 <ItineraryView
+                  places={allPlaces}
                   saved={itinerarySaved}
                   placeIds={itineraryIds}
                   onSave={() => saveDay(dayPlan)}

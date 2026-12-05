@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import L from 'leaflet';
 import { MapContainer, Marker, Polyline, TileLayer, useMap } from 'react-leaflet';
-import { dayPlan, places, type Place } from '../data';
+import { dayPlan, type Place } from '../data';
 import { MediaImage } from './MediaImage';
 
 type MapStyleId = 'voyager' | 'osm' | 'topo';
@@ -86,6 +86,7 @@ function MapBridge({
 }
 
 export function MapView({
+  places,
   selectedId,
   saved,
   onSelect,
@@ -93,6 +94,7 @@ export function MapView({
   onSave,
   onToast,
 }: {
+  places: Place[];
   selectedId: string;
   saved: string[];
   onSelect: (id: string) => void;
@@ -203,7 +205,7 @@ export function MapView({
       }
       return true;
     });
-  }, [filter, query, savedOnly, saved]);
+  }, [places, filter, query, savedOnly, saved]);
 
   const routeCoordinates = useMemo(
     () =>
@@ -211,7 +213,7 @@ export function MapView({
         .map((id) => places.find((item) => item.id === id))
         .filter((item): item is Place & { coordinates: [number, number] } => Boolean(item?.coordinates))
         .map((item) => item.coordinates),
-    [],
+    [places],
   );
 
   const selected =
@@ -311,10 +313,21 @@ export function MapView({
     const isActive = item.id === selected.id;
     const isSaved = saved.includes(item.id);
     const isRouteStop = showRoute && dayPlan.includes(item.id);
-    const safeName = item.name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const safeName = item.name
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+    const safeImage =
+      item.image &&
+      (/^\//.test(item.image) || /^https?:\/\//i.test(item.image) || /^data:image\//i.test(item.image)) &&
+      !/['"()<>\\]/.test(item.image)
+        ? item.image
+        : '';
     const thumb =
-      isActive && item.image
-        ? `<span class="map-marker-thumb" style="background-image:url('${item.image}')"></span>`
+      isActive && safeImage
+        ? `<span class="map-marker-thumb" style="background-image:url('${safeImage}')"></span>`
         : '<i></i>';
     const labelHtml = isActive ? `<span class="map-marker-label">${safeName}</span>` : '';
     return L.divIcon({

@@ -62,6 +62,7 @@ function categoryIcon(category: WalletCategory) {
 }
 
 export function WalletView({
+  travelerName = 'Namangan Traveler',
   budget,
   days,
   entries,
@@ -72,6 +73,7 @@ export function WalletView({
   onNotifications,
   onToast,
 }: {
+  travelerName?: string;
   budget: string;
   days: string;
   entries: WalletTransaction[];
@@ -228,7 +230,7 @@ export function WalletView({
             </span>
             <div className="wallet-greeting-copy">
               <span>{getGreeting()}</span>
-              <strong>Namangan Traveler</strong>
+              <strong>{travelerName}</strong>
             </div>
           </div>
           <button

@@ -1,0 +1,10 @@
+{
+  "name": "ARO",
+  "description": "ARO — a calm, thoughtfully sourced travel companion for Namangan and the Fergana Valley with an AI local guide, interactive map, UZS budget wallet, and pocket phrasebook.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

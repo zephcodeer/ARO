@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  ArrowLeft,
   ArrowUpRight,
   Award,
   Bookmark,
@@ -11,7 +10,7 @@ import {
   Landmark,
   Languages,
   MessageSquareText,
-  Search,
+  Pencil,
   Settings,
   Shield,
   SlidersHorizontal,
@@ -19,11 +18,12 @@ import {
   UserRound,
   X,
 } from 'lucide-react';
-import { languages, places } from '../data';
-
-const PROFILE_NAME_KEY = 'qadam.profileName.v1';
+import { languages, type Place } from '../data';
 
 export function ProfileView({
+  places,
+  travelerName,
+  onTravelerNameChange,
   saved,
   visited,
   itinerarySaved,
@@ -31,8 +31,6 @@ export function ProfileView({
   tripDays,
   language,
   personalization,
-  onBack,
-  onSearch,
   onLoadDemo,
   onClearDemo,
   onPhrasebook,
@@ -48,6 +46,9 @@ export function ProfileView({
   onPlace,
   onToast,
 }: {
+  places: Place[];
+  travelerName: string;
+  onTravelerNameChange: (name: string) => void;
   saved: string[];
   visited: string[];
   itinerarySaved: boolean;
@@ -55,8 +56,6 @@ export function ProfileView({
   tripDays: number;
   language: string;
   personalization: boolean;
-  onBack: () => void;
-  onSearch: () => void;
   onLoadDemo: () => void;
   onClearDemo: () => void;
   onPhrasebook: () => void;
@@ -74,13 +73,6 @@ export function ProfileView({
 }) {
   const [accountSheetOpen, setAccountSheetOpen] = useState(false);
   const [savedSheetOpen, setSavedSheetOpen] = useState(false);
-  const [travelerName, setTravelerName] = useState(() => {
-    try {
-      return localStorage.getItem(PROFILE_NAME_KEY) || 'Namangan Traveler';
-    } catch {
-      return 'Namangan Traveler';
-    }
-  });
   const [draftName, setDraftName] = useState(travelerName);
 
   useEffect(() => {
@@ -101,12 +93,7 @@ export function ProfileView({
   function saveTravelerProfile(event: React.FormEvent) {
     event.preventDefault();
     const cleaned = draftName.trim() || 'Namangan Traveler';
-    setTravelerName(cleaned);
-    try {
-      localStorage.setItem(PROFILE_NAME_KEY, cleaned);
-    } catch {
-      /* storage may be disabled */
-    }
+    onTravelerNameChange(cleaned);
     setAccountSheetOpen(false);
     onToast('Traveler profile updated');
   }
@@ -114,161 +101,165 @@ export function ProfileView({
   return (
     <>
       <div className="ios-profile-page page-enter">
-        <header className="ios-profile-topbar">
+        <header className="ios-profile-header">
+          <div>
+            <span className="eyebrow">TRAVELER ACCOUNT</span>
+            <h1>Profile</h1>
+          </div>
           <button
             type="button"
-            className="ios-circle-btn"
-            onClick={onBack}
-            aria-label="Go back"
+            className="ios-profile-edit-btn"
+            onClick={() => {
+              setDraftName(travelerName);
+              setAccountSheetOpen(true);
+            }}
           >
-            <ArrowLeft size={18} strokeWidth={1.9} />
-          </button>
-          <h1>Profile</h1>
-          <button
-            type="button"
-            className="ios-circle-btn"
-            onClick={onSearch}
-            aria-label="Search Namangan"
-          >
-            <Search size={18} strokeWidth={1.9} />
+            <Pencil size={14} aria-hidden="true" />
+            <span>Edit profile</span>
           </button>
         </header>
 
-        <button
-          type="button"
-          className="ios-identity-card ios-stagger-1"
-          onClick={() => {
-            setDraftName(travelerName);
-            setAccountSheetOpen(true);
-          }}
-        >
-          <span className="ios-avatar-badge" aria-hidden="true">
-            <UserRound size={21} strokeWidth={1.9} />
-          </span>
-          <span className="ios-identity-copy">
-            <strong>{travelerName}</strong>
-            <small className="tabular-nums">
-              {saved.length} saved · {visited.length} visited · {remainingUZS.toLocaleString('en-US')} UZS
-            </small>
-          </span>
-          <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
-        </button>
-
-        <section className="ios-obsidian-banner ios-stagger-2" aria-label="Namangan Demo Trip">
-          <div className="ios-banner-spark" aria-hidden="true">
-            <Sparkles size={22} fill="currentColor" strokeWidth={1.6} />
-          </div>
-          <div className="ios-banner-copy">
-            <strong>Namangan Trip Pack</strong>
-            <p className="tabular-nums">
-              Curated city stops, {tripDays}-day UZS budget plan, and local guide notes stored privately on device.
-            </p>
-          </div>
-          <button
-            type="button"
-            className="ios-banner-cta"
-            onClick={onLoadDemo}
-          >
-            <span>{hasDemoState ? 'Refresh' : 'Load Pack'}</span>
-            <ChevronRight size={14} aria-hidden="true" />
-          </button>
-        </section>
-
-        <div className="ios-grouped-card ios-stagger-3" role="group" aria-label="Account and travel tools">
-          <button type="button" className="ios-list-row" onClick={onSettings}>
-            <span className="ios-row-icon" aria-hidden="true">
-              <Settings size={18} strokeWidth={1.75} />
-            </span>
-            <span className="ios-row-label">Settings</span>
-            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
-          </button>
-
-          <button type="button" className="ios-list-row" onClick={onItinerary}>
-            <span className="ios-row-icon" aria-hidden="true">
-              <CreditCard size={18} strokeWidth={1.75} />
-            </span>
-            <span className="ios-row-label">Trip Plan &amp; Itinerary</span>
-            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
-          </button>
-
-          <button type="button" className="ios-list-row" onClick={onPassport}>
-            <span className="ios-row-icon" aria-hidden="true">
-              <Award size={18} strokeWidth={1.75} />
-            </span>
-            <span className="ios-row-label">Travel Passport</span>
-            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
-          </button>
-
-          <button type="button" className="ios-list-row" onClick={onWallet}>
-            <span className="ios-row-icon" aria-hidden="true">
-              <Landmark size={18} strokeWidth={1.75} />
-            </span>
-            <span className="ios-row-label">My Wallet &amp; Passes</span>
-            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
-          </button>
-
-          <div className="ios-list-row ios-list-row--switch">
-            <span className="ios-row-icon" aria-hidden="true">
-              <Fingerprint size={18} strokeWidth={1.75} />
-            </span>
-            <span className="ios-row-label">Local Personalization</span>
+        <div className="ios-profile-grid">
+          <div className="ios-profile-col">
             <button
               type="button"
-              role="switch"
-              aria-checked={personalization}
-              aria-label="Local Personalization"
-              className={personalization ? 'ios-switch is-on' : 'ios-switch'}
-              onClick={() => onPersonalization(!personalization)}
+              className="ios-identity-card ios-stagger-1"
+              onClick={() => {
+                setDraftName(travelerName);
+                setAccountSheetOpen(true);
+              }}
             >
-              <span className="ios-switch-thumb" />
+              <span className="ios-avatar-badge" aria-hidden="true">
+                <UserRound size={21} strokeWidth={1.9} />
+              </span>
+              <span className="ios-identity-copy">
+                <strong>{travelerName}</strong>
+                <small className="tabular-nums">
+                  {saved.length} saved · {visited.length} visited · {remainingUZS.toLocaleString('en-US')} UZS
+                </small>
+              </span>
+              <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
             </button>
+
+            <section className="ios-obsidian-banner ios-stagger-2" aria-label="Namangan Demo Trip">
+              <div className="ios-banner-spark" aria-hidden="true">
+                <Sparkles size={22} fill="currentColor" strokeWidth={1.6} />
+              </div>
+              <div className="ios-banner-copy">
+                <strong>Namangan Trip Pack</strong>
+                <p className="tabular-nums">
+                  Curated city stops, {tripDays}-day UZS budget plan, and local guide notes stored privately on device.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="ios-banner-cta"
+                onClick={onLoadDemo}
+              >
+                <span>{hasDemoState ? 'Refresh' : 'Load Pack'}</span>
+                <ChevronRight size={14} aria-hidden="true" />
+              </button>
+            </section>
+
+            <div className="ios-grouped-card ios-stagger-5" role="group" aria-label="Saved places and language">
+              <button type="button" className="ios-list-row" onClick={() => setSavedSheetOpen(true)}>
+                <span className="ios-row-icon" aria-hidden="true">
+                  <MessageSquareText size={18} strokeWidth={1.75} />
+                </span>
+                <span className="ios-row-label">Saved Places &amp; Tickets</span>
+                <span className="ios-row-value tabular-nums">{saved.length}</span>
+                <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+              </button>
+
+              <button type="button" className="ios-list-row" onClick={onLanguage}>
+                <span className="ios-row-icon" aria-hidden="true">
+                  <Languages size={18} strokeWidth={1.75} />
+                </span>
+                <span className="ios-row-label">Language</span>
+                <span className="ios-row-value">{currentLangLabel}</span>
+                <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div className="ios-grouped-card ios-stagger-4" role="group" aria-label="Preferences and privacy">
-          <button type="button" className="ios-list-row" onClick={onPhrasebook}>
-            <span className="ios-row-icon" aria-hidden="true">
-              <SlidersHorizontal size={18} strokeWidth={1.75} />
-            </span>
-            <span className="ios-row-label">Pocket Phrasebook</span>
-            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
-          </button>
+          <div className="ios-profile-col">
+            <div className="ios-grouped-card ios-stagger-3" role="group" aria-label="Account and travel tools">
+              <button type="button" className="ios-list-row" onClick={onSettings}>
+                <span className="ios-row-icon" aria-hidden="true">
+                  <Settings size={18} strokeWidth={1.75} />
+                </span>
+                <span className="ios-row-label">Settings</span>
+                <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+              </button>
 
-          <button type="button" className="ios-list-row" onClick={onNotifications}>
-            <span className="ios-row-icon" aria-hidden="true">
-              <Shield size={18} strokeWidth={1.75} />
-            </span>
-            <span className="ios-row-label">Privacy &amp; Alerts</span>
-            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
-          </button>
+              <button type="button" className="ios-list-row" onClick={onItinerary}>
+                <span className="ios-row-icon" aria-hidden="true">
+                  <CreditCard size={18} strokeWidth={1.75} />
+                </span>
+                <span className="ios-row-label">Trip Plan &amp; Itinerary</span>
+                <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+              </button>
 
-          <button type="button" className="ios-list-row" onClick={onHelp}>
-            <span className="ios-row-icon" aria-hidden="true">
-              <HelpCircle size={18} strokeWidth={1.75} />
-            </span>
-            <span className="ios-row-label">Help &amp; Support</span>
-            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
-          </button>
-        </div>
+              <button type="button" className="ios-list-row" onClick={onPassport}>
+                <span className="ios-row-icon" aria-hidden="true">
+                  <Award size={18} strokeWidth={1.75} />
+                </span>
+                <span className="ios-row-label">Travel Passport</span>
+                <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+              </button>
 
-        <div className="ios-grouped-card ios-stagger-5" role="group" aria-label="Saved places and language">
-          <button type="button" className="ios-list-row" onClick={() => setSavedSheetOpen(true)}>
-            <span className="ios-row-icon" aria-hidden="true">
-              <MessageSquareText size={18} strokeWidth={1.75} />
-            </span>
-            <span className="ios-row-label">Saved Places &amp; Tickets</span>
-            <span className="ios-row-value tabular-nums">{saved.length}</span>
-            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
-          </button>
+              <button type="button" className="ios-list-row" onClick={onWallet}>
+                <span className="ios-row-icon" aria-hidden="true">
+                  <Landmark size={18} strokeWidth={1.75} />
+                </span>
+                <span className="ios-row-label">My Wallet &amp; Passes</span>
+                <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+              </button>
 
-          <button type="button" className="ios-list-row" onClick={onLanguage}>
-            <span className="ios-row-icon" aria-hidden="true">
-              <Languages size={18} strokeWidth={1.75} />
-            </span>
-            <span className="ios-row-label">Language</span>
-            <span className="ios-row-value">{currentLangLabel}</span>
-            <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
-          </button>
+              <div className="ios-list-row ios-list-row--switch">
+                <span className="ios-row-icon" aria-hidden="true">
+                  <Fingerprint size={18} strokeWidth={1.75} />
+                </span>
+                <span className="ios-row-label">Local Personalization</span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={personalization}
+                  aria-label="Local Personalization"
+                  className={personalization ? 'ios-switch is-on' : 'ios-switch'}
+                  onClick={() => onPersonalization(!personalization)}
+                >
+                  <span className="ios-switch-thumb" />
+                </button>
+              </div>
+            </div>
+
+            <div className="ios-grouped-card ios-stagger-4" role="group" aria-label="Preferences and privacy">
+              <button type="button" className="ios-list-row" onClick={onPhrasebook}>
+                <span className="ios-row-icon" aria-hidden="true">
+                  <SlidersHorizontal size={18} strokeWidth={1.75} />
+                </span>
+                <span className="ios-row-label">Pocket Phrasebook</span>
+                <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+              </button>
+
+              <button type="button" className="ios-list-row" onClick={onNotifications}>
+                <span className="ios-row-icon" aria-hidden="true">
+                  <Shield size={18} strokeWidth={1.75} />
+                </span>
+                <span className="ios-row-label">Privacy &amp; Alerts</span>
+                <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+              </button>
+
+              <button type="button" className="ios-list-row" onClick={onHelp}>
+                <span className="ios-row-icon" aria-hidden="true">
+                  <HelpCircle size={18} strokeWidth={1.75} />
+                </span>
+                <span className="ios-row-label">Help &amp; Support</span>
+                <ChevronRight size={17} className="ios-row-chevron" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 

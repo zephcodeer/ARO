@@ -15,6 +15,7 @@ export type Place = {
   image?: string;
   imageKind?: 'photograph' | 'illustration';
   imagePosition?: string;
+  isCustom?: boolean;
 };
 
 // Local guide notes are intentionally narrow. Hours, admission, reviews and
@@ -183,13 +184,13 @@ export const seasonalFestival = {
 };
 
 export const travelPhrases = [
-  { category: "Greetings", english: "Hello / Peace be upon you", uzbek: "Assalomu alaykum", russian: "Здравствуйте" },
-  { category: "Greetings", english: "Thank you very much", uzbek: "Katta rahmat", russian: "Большое спасибо" },
-  { category: "Dining", english: "Very delicious!", uzbek: "Juda mazali!", russian: "Очень вкусно!" },
-  { category: "Dining", english: "Green tea, please", uzbek: "Ko‘k choy bering, iltimos", russian: "Зелёный чай, пожалуйста" },
-  { category: "Directions", english: "Where is the nearest station?", uzbek: "Eng yaqin bekat qayerda?", russian: "Где ближайшая станция?" },
-  { category: "Shopping", english: "How much does this cost?", uzbek: "Bu qancha turadi?", russian: "Сколько это стоит?" },
-  { category: "Help", english: "I need help, please", uzbek: "Menga yordam kerak, iltimos", russian: "Мне нужна помощь, пожалуйста" },
+  { id: "phrase-greeting-hello", category: "Greetings", english: "Hello / Peace be upon you", uzbek: "Assalomu alaykum", russian: "Здравствуйте" },
+  { id: "phrase-greeting-thanks", category: "Greetings", english: "Thank you very much", uzbek: "Katta rahmat", russian: "Большое спасибо" },
+  { id: "phrase-dining-delicious", category: "Dining", english: "Very delicious!", uzbek: "Juda mazali!", russian: "Очень вкусно!" },
+  { id: "phrase-dining-tea", category: "Dining", english: "Green tea, please", uzbek: "Ko‘k choy bering, iltimos", russian: "Зелёный чай, пожалуйста" },
+  { id: "phrase-directions-station", category: "Directions", english: "Where is the nearest station?", uzbek: "Eng yaqin bekat qayerda?", russian: "Где ближайшая станция?" },
+  { id: "phrase-shopping-cost", category: "Shopping", english: "How much does this cost?", uzbek: "Bu qancha turadi?", russian: "Сколько это стоит?" },
+  { id: "phrase-help-please", category: "Help", english: "I need help, please", uzbek: "Menga yordam kerak, iltimos", russian: "Мне нужна помощь, пожалуйста" },
 ];
 
 // Clearly labeled local sample profile for first-run demos. The budget is an
@@ -237,12 +238,12 @@ export const demoSeed = {
   chat: [
     {
       role: "guide" as const,
-      text: "Welcome to Namangan. I can help you explore the places in this local preview.",
+      text: "Assalomu alaykum! I’m Yo‘lboshchi, your Namangan & Fergana Valley AI guide. Ask me for places to visit, new destinations to add to your guide, or phrases to add and manage in your Pocket Phrasebook.",
     },
     { role: "traveler" as const, text: "Show me a calm day in the city." },
     {
       role: "guide" as const,
-      text: "Start with Babur Park, then consider the nearby Namangani Mausoleum and Museum of Local Lore. The tourism overview groups these stops in central Namangan. Hours and exact route times are not verified, so set your own pace.",
+      text: "Start with Babur Park, then visit the nearby Namangani Mausoleum and Museum of Local Lore across the road in central Namangan. Check local notices for current hours and set your own pace.",
       placeIds: dayPlan,
     },
   ],

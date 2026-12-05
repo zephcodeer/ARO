@@ -7,7 +7,6 @@ import {
   Bookmark,
   Building2,
   CalendarDays,
-  Camera,
   CheckCircle2,
   ChevronRight,
   Compass,
@@ -16,13 +15,12 @@ import {
   Globe2,
   Landmark,
   MapPin,
-  Navigation,
   Search,
   Sparkles,
   Trees,
   WalletCards,
 } from 'lucide-react';
-import { copy, places, seasonalFestival, travelPhrases, type Place } from '../data';
+import { copy, seasonalFestival, type Place } from '../data';
 import type { Tab } from '../types';
 import { MediaImage } from './MediaImage';
 
@@ -36,7 +34,7 @@ const homeStories = [
     action: 'Begin with the city',
     image: '/assets/editorial/fergana-spring.png',
     alt: 'Spring orchards and mountains in the Fergana Valley',
-    artNote: 'VALLEY EDITORIAL LANDSCAPE',
+    artNote: 'VALLEY EDITORIAL',
     position: '52% 48%',
   },
   {
@@ -48,7 +46,7 @@ const homeStories = [
     action: 'Explore the madrasah',
     image: '/assets/sayohat/namangan-architecture-illustration.jpg',
     alt: 'Illustrative architectural artwork inspired by Central Asian tilework',
-    artNote: 'ILLUSTRATIVE ARTWORK · NOT A SITE PHOTOGRAPH',
+    artNote: 'ILLUSTRATIVE ARTWORK',
     position: '50% 40%',
   },
   {
@@ -57,18 +55,22 @@ const homeStories = [
     kicker: 'A CITY THAT BLOOMS',
     location: 'NAMANGAN · SPRING',
     title: 'Make room for\na little wonder.',
-    action: 'Explore the festival',
+    action: 'Explore the park',
     image: '/assets/sayohat/flower-park-illustration.jpg',
     alt: 'Illustrative flower park artwork',
-    artNote: 'ILLUSTRATIVE ARTWORK · FESTIVAL DATES VARY',
+    artNote: 'ILLUSTRATIVE ARTWORK',
     position: '50% 44%',
   },
 ];
 
 const homeDiscoveryIds = ['mulla-qirgiz-madrasah', 'afsonalar-vodiysi', 'chust-craft-quarter', 'chodak-village'];
 
+type DiscoveryFilter = 'all' | 'ai' | 'heritage' | 'nature' | 'crafts' | 'saved';
+
 export function HomeView({
   t,
+  places,
+  phraseCount,
   saved,
   visited,
   itineraryCount,
@@ -77,6 +79,7 @@ export function HomeView({
   days,
   onSearch,
   onPlace,
+  onMapPlace,
   onSave,
   onTab,
   onCategories,
@@ -84,8 +87,11 @@ export function HomeView({
   onPassport,
   onPhrasebook,
   onGuide,
+  onGuidePrompt,
 }: {
   t: typeof copy.en;
+  places: Place[];
+  phraseCount: number;
   saved: string[];
   visited: string[];
   itineraryCount: number;
@@ -94,6 +100,7 @@ export function HomeView({
   days: string;
   onSearch: () => void;
   onPlace: (id: string) => void;
+  onMapPlace: (place: Place) => void;
   onSave: (id: string) => void;
   onTab: (tab: Tab) => void;
   onCategories: () => void;
@@ -101,22 +108,53 @@ export function HomeView({
   onPassport: () => void;
   onPhrasebook: () => void;
   onGuide: () => void;
+  onGuidePrompt: (prompt: string) => void;
 }) {
   const [storyIndex, setStoryIndex] = useState(0);
+  const [discoveryFilter, setDiscoveryFilter] = useState<DiscoveryFilter>('all');
+
+  const customPlaces = places.filter((item) => Boolean(item.isCustom));
+  const discoveryFilters: { id: DiscoveryFilter; label: string }[] = [
+    { id: 'all', label: 'Featured' },
+    ...(customPlaces.length > 0 ? [{ id: 'ai' as const, label: 'AI Picks' }] : []),
+    { id: 'heritage', label: 'Heritage' },
+    { id: 'nature', label: 'Nature' },
+    { id: 'crafts', label: 'Crafts & Family' },
+    { id: 'saved', label: 'Saved' },
+  ];
+
   const story = homeStories[storyIndex];
   const storyPlace = places.find((item) => item.id === story.placeId) ?? places[0];
-  const discoveries = homeDiscoveryIds
+  const axsikent = places.find((item) => item.id === 'axsikent') ?? places[3] ?? places[0];
+
+  const featuredDiscoveries = homeDiscoveryIds
     .map((id) => places.find((item) => item.id === id))
     .filter((item): item is Place => Boolean(item));
 
+  const discoveries = (() => {
+    if (discoveryFilter === 'all') return featuredDiscoveries;
+    if (discoveryFilter === 'ai') return customPlaces;
+    if (discoveryFilter === 'saved') return places.filter((item) => saved.includes(item.id));
+    if (discoveryFilter === 'heritage') {
+      return places.filter((item) => /(heritage|museum|culture|archaeological)/i.test(item.kind));
+    }
+    if (discoveryFilter === 'nature') {
+      return places.filter((item) => /(park|nature|archaeological)/i.test(item.kind));
+    }
+    return places.filter((item) => /(crafts|family|food|bazaar)/i.test(item.kind));
+  })();
+
   const mappedCount = places.filter((item) => Boolean(item.coordinates)).length;
-  const savedPct = Math.min(1, Math.max(0.08, saved.length / places.length));
-  const visitedPct = Math.min(1, Math.max(0.08, visited.length / places.length));
+  const savedPct = Math.min(1, Math.max(0.08, saved.length / Math.max(1, places.length)));
+  const visitedPct = Math.min(1, Math.max(0.08, visited.length / Math.max(1, places.length)));
   const planPct = Math.min(1, Math.max(0.1, itineraryCount / 3));
 
   const numericBudget = Number(budget);
   const numericDays = Number(days);
-  const validDays = Math.min(90, Math.max(1, Number.isFinite(numericDays) && numericDays >= 1 ? Math.round(numericDays) : 1));
+  const validDays = Math.min(
+    90,
+    Math.max(1, Number.isFinite(numericDays) && numericDays >= 1 ? Math.round(numericDays) : 1),
+  );
   const dailyBudget = Number.isFinite(numericBudget) && numericBudget > 0 ? Math.round(numericBudget / validDays) : 0;
   const dailyK = dailyBudget >= 1000 ? `${Math.round(dailyBudget / 1000)}k` : dailyBudget > 0 ? `${dailyBudget}` : '—';
   const budgetGauge = dailyBudget > 0 ? Math.min(0.92, Math.max(0.24, dailyBudget / 1000000)) : 0.16;
@@ -145,7 +183,7 @@ export function HomeView({
         <button className="search-launch" onClick={onSearch} aria-label="Search destinations and local guide">
           <Search size={18} aria-hidden="true" />
           <span>Where would you like to go?</span>
-          <span className="search-key">Ctrl / ⌘ K</span>
+          <span className="search-key">⌘ K</span>
         </button>
       </section>
 
@@ -159,7 +197,7 @@ export function HomeView({
               </span>
               <span className="bento-summary-cue" aria-hidden="true">
                 <span>Passport</span>
-                <ChevronRight size={13} strokeWidth={2.4} />
+                <ChevronRight size={14} strokeWidth={2.2} />
               </span>
             </div>
             <div className="bento-summary-metrics tabular-nums">
@@ -224,11 +262,11 @@ export function HomeView({
           <BentoWidget
             label="Phrasebook"
             Icon={Globe2}
-            value={`${travelPhrases.length}`}
+            value={`${phraseCount}`}
             unit="phrases"
             status="UZ · EN · RU"
             tone="indigo"
-            fill={0.62}
+            fill={Math.min(0.92, Math.max(0.28, phraseCount / 14))}
             onClick={onPhrasebook}
           />
           <BentoWidget
@@ -259,6 +297,12 @@ export function HomeView({
           objectPosition={story.position}
         />
         <div className="hero-shade" />
+        <button
+          type="button"
+          className="hero-surface-trigger"
+          onClick={() => onPlace(story.placeId)}
+          aria-label={`Open ${storyPlace.name}`}
+        />
         <div className="hero-topline">
           <span className="hero-kicker">
             <span>{story.kicker}</span>
@@ -315,26 +359,62 @@ export function HomeView({
       </section>
 
       <section className="home-discovery">
-        <div className="section-heading">
+        <div className="section-heading section-heading--with-filter">
           <div>
             <span className="eyebrow">A FEW STORIES FOR YOUR MAP</span>
             <h2>Pick a direction. Find a story.</h2>
           </div>
-          <button className="text-action" onClick={onCategories}>
-            All places <ArrowRight size={15} aria-hidden="true" />
-          </button>
+          <div className="home-discovery-actions">
+            <div className="apple-segmented" role="tablist" aria-label="Filter places on home">
+              {discoveryFilters.map((filter) => {
+                const active = discoveryFilter === filter.id;
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    className={active ? 'apple-segment is-active' : 'apple-segment'}
+                    onClick={() => setDiscoveryFilter(filter.id)}
+                  >
+                    <span>{filter.label}</span>
+                    {filter.id === 'saved' && saved.length > 0 && (
+                      <span className="apple-segment-count tabular-nums">{saved.length}</span>
+                    )}
+                    {filter.id === 'ai' && customPlaces.length > 0 && (
+                      <span className="apple-segment-count tabular-nums">{customPlaces.length}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <button className="text-action" onClick={onCategories}>
+              All {places.length} places <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          </div>
         </div>
-        <div className="home-discovery-row">
-          {discoveries.map((item) => (
-            <HomeStoryCard
-              key={item.id}
-              place={item}
-              saved={saved.includes(item.id)}
-              onOpen={() => onPlace(item.id)}
-              onSave={() => onSave(item.id)}
-            />
-          ))}
-        </div>
+
+        {discoveries.length > 0 ? (
+          <div className="home-discovery-row">
+            {discoveries.map((item) => (
+              <HomeStoryCard
+                key={item.id}
+                place={item}
+                saved={saved.includes(item.id)}
+                onOpen={() => onPlace(item.id)}
+                onMap={() => onMapPlace(item)}
+                onSave={() => onSave(item.id)}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="home-empty-filter">
+            <p>No saved places yet. Tap the bookmark on any destination to keep it handy here.</p>
+            <button type="button" className="text-action" onClick={() => setDiscoveryFilter('all')}>
+              Show featured places <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </section>
 
       <div className="home-lower-grid">
@@ -353,47 +433,65 @@ export function HomeView({
               Three stops the national tourism guide groups around Babur Park. Check opening details locally before
               you set out.
             </p>
-            <div className="place-list">
+            <div className="apple-place-group" role="list">
               {places.slice(0, 3).map((item, index) => {
-                const ticketTones = ['sky', 'warm', 'peach'] as const;
-                const TicketIcon = index === 0 ? Trees : index === 1 ? Landmark : Building2;
+                const tones = ['green', 'blue', 'amber'] as const;
+                const RowIcon = index === 0 ? Trees : index === 1 ? Landmark : Building2;
                 const isSaved = saved.includes(item.id);
                 return (
-                  <article className={`place-row place-ticket place-ticket--${ticketTones[index % 3]}`} key={item.id}>
-                    <div className="place-ticket-stub" aria-hidden="true">
-                      <span className="place-ticket-badge">
-                        <TicketIcon size={19} strokeWidth={2.05} />
+                  <div className="apple-place-row" key={item.id} role="listitem">
+                    <button
+                      type="button"
+                      className="apple-place-main"
+                      onClick={() => onPlace(item.id)}
+                      aria-label={`Explore ${item.name}`}
+                    >
+                      <span className={`apple-place-icon apple-place-icon--${tones[index % 3]}`} aria-hidden="true">
+                        <RowIcon size={20} strokeWidth={2} />
                       </span>
-                    </div>
-                    <div className="place-ticket-panel">
-                      <div className="place-ticket-head">
-                        <div className="place-ticket-copy">
-                          <span className="place-ticket-meta tabular-nums">
-                            0{index + 1} · {item.kind}
-                          </span>
-                          <button className="place-ticket-title-btn" onClick={() => onPlace(item.id)}>
-                            <strong>{item.name}</strong>
-                            <span>{item.short}</span>
-                          </button>
-                        </div>
+                      <span className="apple-place-copy">
+                        <span className="apple-place-meta tabular-nums">
+                          0{index + 1} · {item.kind}
+                        </span>
+                        <strong>{item.name}</strong>
+                        <small>{item.short}</small>
+                      </span>
+                    </button>
+                    <div className="apple-place-controls">
+                      {item.coordinates && (
                         <button
-                          className={isSaved ? 'place-save is-saved' : 'place-save'}
-                          aria-label={isSaved ? 'Remove ' + item.name + ' from saved places' : 'Save ' + item.name}
-                          onClick={() => onSave(item.id)}
+                          type="button"
+                          className="apple-row-action"
+                          onClick={() => onMapPlace(item)}
+                          aria-label={`Show ${item.name} on map`}
+                          title="Show on map"
                         >
-                          <Bookmark size={16} fill={isSaved ? 'currentColor' : 'none'} />
+                          <MapPin size={16} />
                         </button>
-                      </div>
-                      <button className="place-ticket-cta" onClick={() => onPlace(item.id)}>
-                        <span>Explore</span>
-                        <ChevronRight size={14} strokeWidth={2.4} aria-hidden="true" />
+                      )}
+                      <button
+                        type="button"
+                        className={isSaved ? 'apple-row-action is-saved' : 'apple-row-action'}
+                        aria-label={isSaved ? 'Remove ' + item.name + ' from saved places' : 'Save ' + item.name}
+                        onClick={() => onSave(item.id)}
+                      >
+                        <Bookmark size={16} fill={isSaved ? 'currentColor' : 'none'} />
+                      </button>
+                      <button
+                        type="button"
+                        className="apple-row-chevron"
+                        onClick={() => onPlace(item.id)}
+                        aria-label={`Open ${item.name}`}
+                      >
+                        <ChevronRight size={18} strokeWidth={2.1} aria-hidden="true" />
                       </button>
                     </div>
-                  </article>
+                  </div>
                 );
               })}
             </div>
           </section>
+
           <article className="regional-card">
             <div className="regional-media-box">
               <button
@@ -408,7 +506,6 @@ export function HomeView({
                   objectPosition="center 12%"
                 />
               </button>
-              <span className="card-corner-badge">Beyond the city</span>
               <button
                 className={saved.includes('axsikent') ? 'framed-card-save is-saved' : 'framed-card-save'}
                 onClick={() => onSave('axsikent')}
@@ -421,30 +518,31 @@ export function HomeView({
               <span className="regional-credit">Photo · CC BY-SA 4.0</span>
             </div>
             <div className="regional-bottom">
-              <span className="regional-kicker">Archaeological site · Namangan Region</span>
+              <span className="regional-kicker">Beyond the city · Day trip</span>
               <button className="regional-title-btn" onClick={() => onPlace('axsikent')}>
                 <strong>Axsikent</strong>
-                <span className="regional-sub">A slower day trip beyond the city.</span>
+                <span className="regional-sub">A slower archaeological day trip beyond the city.</span>
               </button>
-              <div className="regional-specs">
-                <span>
-                  <MapPin size={13} aria-hidden="true" />
-                  <span>Region</span>
-                </span>
-                <span>
-                  <Navigation size={13} aria-hidden="true" />
-                  <span>Pinned</span>
-                </span>
-                <span>
-                  <Camera size={13} aria-hidden="true" />
-                  <span>Photo</span>
-                </span>
+              <div className="regional-meta-line">
+                <span>Namangan Region</span>
+                <span aria-hidden="true">·</span>
+                <span>GPS pinned</span>
+                <span aria-hidden="true">·</span>
+                <span>Verified photograph</span>
               </div>
               <div className="regional-cta-row">
-                <span className="regional-tag-pill">Day trip</span>
                 <button className="regional-cta" onClick={() => onPlace('axsikent')}>
-                  <span>Explore place</span>
+                  <span>Explore Axsikent</span>
                   <ChevronRight size={15} strokeWidth={2.3} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="regional-map-btn"
+                  onClick={() => onMapPlace(axsikent)}
+                  aria-label="Show Axsikent on map"
+                >
+                  <MapPin size={15} aria-hidden="true" />
+                  <span>Map</span>
                 </button>
               </div>
             </div>
@@ -464,12 +562,22 @@ export function HomeView({
               <br />
               something nearby?
             </h3>
-            <p>Ask a question and get an answer from the places in this guide.</p>
+            <p>Ask Yo‘lboshchi for new Fergana Valley places, day plans, or custom travel phrases.</p>
+            <div className="guide-quick-prompts">
+              <button type="button" onClick={() => onGuidePrompt('What can I see near Babur Park?')}>
+                <span>Near Babur Park</span>
+                <ArrowUpRight size={13} aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => onGuidePrompt('Find hidden gems and destinations in Namangan region')}>
+                <span>Discover places</span>
+                <ArrowUpRight size={13} aria-hidden="true" />
+              </button>
+            </div>
             <button className="guide-invite-cta" onClick={onGuide}>
               <span>Ask the guide</span>
               <ChevronRight size={15} strokeWidth={2.3} aria-hidden="true" />
             </button>
-            <small>Preview · curated notes, no live AI connection</small>
+            <small>Live AI Guide · manages destinations &amp; phrasebook</small>
           </section>
           <section className="plan-teaser">
             <div className="plan-teaser-top">
@@ -515,7 +623,8 @@ export function HomeView({
           </div>
           <div className="home-festival-actions">
             <button className="home-festival-cta" onClick={onCategories}>
-              Explore More
+              <span>Explore More</span>
+              <ChevronRight size={16} strokeWidth={2.2} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -528,11 +637,13 @@ function HomeStoryCard({
   place,
   saved,
   onOpen,
+  onMap,
   onSave,
 }: {
   place: Place;
   saved: boolean;
   onOpen: () => void;
+  onMap: () => void;
   onSave: () => void;
 }) {
   const image = place.image ?? '/assets/editorial/fergana-spring.png';
@@ -548,7 +659,6 @@ function HomeStoryCard({
         <button className="framed-card-media-open" onClick={onOpen} aria-label={'Explore ' + place.name}>
           <MediaImage src={image} alt="" fallbackLabel={place.name} objectPosition={place.imagePosition} />
         </button>
-        <span className="card-corner-badge">{category}</span>
         <button
           className={saved ? 'framed-card-save is-saved' : 'framed-card-save'}
           onClick={onSave}
@@ -558,28 +668,35 @@ function HomeStoryCard({
         </button>
       </div>
       <div className="framed-card-body">
+        <span className="framed-card-kicker">
+          {category} · {area}
+        </span>
         <button className="framed-card-title-btn" onClick={onOpen}>
           <strong>{place.name}</strong>
           <small>{place.short}</small>
         </button>
-        <div className="framed-card-specs">
-          <span>
-            <MapPin size={13} aria-hidden="true" />
-            <span>{area}</span>
-          </span>
-          <span>
-            <Navigation size={13} aria-hidden="true" />
-            <span>{place.coordinates ? 'Pinned' : 'No pin'}</span>
-          </span>
-          <span>
-            <Camera size={13} aria-hidden="true" />
-            <span>{mediaLabel}</span>
-          </span>
+        <div className="framed-card-meta-inline">
+          <span>{place.coordinates ? 'Pinned on map' : 'City note'}</span>
+          <span aria-hidden="true">·</span>
+          <span>{mediaLabel}</span>
         </div>
-        <button className="framed-card-cta" onClick={onOpen}>
-          <span>View Details</span>
-          <ChevronRight size={14} strokeWidth={2.3} aria-hidden="true" />
-        </button>
+        <div className="framed-card-footer">
+          <button className="framed-card-cta" onClick={onOpen}>
+            <span>View Details</span>
+            <ChevronRight size={14} strokeWidth={2.3} aria-hidden="true" />
+          </button>
+          {place.coordinates && (
+            <button
+              type="button"
+              className="framed-card-map-btn"
+              onClick={onMap}
+              aria-label={`Show ${place.name} on map`}
+              title="Show on map"
+            >
+              <MapPin size={15} aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
     </article>
   );
@@ -593,7 +710,7 @@ function DiscoveryRings({ savedPct, visitedPct, planPct }: { savedPct: number; v
   ];
 
   return (
-    <svg viewBox="0 0 76 76" width="72" height="72" className="discovery-rings-svg">
+    <svg viewBox="0 0 76 76" width="76" height="76" className="discovery-rings-svg">
       {rings.map((ring) => {
         const c = 2 * Math.PI * ring.r;
         const offset = c * (1 - ring.pct);
